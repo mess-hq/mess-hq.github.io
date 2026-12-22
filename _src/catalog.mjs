@@ -1,5 +1,7 @@
 import { pages, featuredCase } from './shallow-thought.mjs';
+import { pages as switchboardPages, featuredDispatch } from './xenovox.mjs';
 
+const communications = 'Communications Division';
 const source = 'https://github.com/mess-hq/ShallowThought';
 
 export const projects = [
@@ -31,5 +33,35 @@ export const projects = [
     },
     pages,
     feature: featuredCase,
+  },
+  {
+    visibility: 'public',
+    availability: 'coming-soon',
+    slug: 'xenovox',
+    name: 'Xenovox',
+    italicSuffix: 'vox',
+    cli: 'vox',
+    category: communications,
+    footer: {
+      division: communications,
+      slogan: 'Your call is important to the Ministry.',
+    },
+    accent: 'petrol',
+    script: 'terminal.js',
+    summary:
+      'Follow your AI coding agents’ work and queue the next instruction from a self-hosted browser console.',
+    introduction:
+      'Pick up where you left off. Catch up on your agents’ work in a browser and queue a follow-up in the same conversation. You host Xenovox alongside your agents.',
+    motto: 'A switchboard for your coding agents.',
+    art: {
+      file: 'agent-switchboard.png',
+      retina: 'agent-switchboard-2x.png',
+      width: 1272,
+      height: 1120,
+      caption: 'Agent switchboard',
+      alt: 'A green operator’s switchboard with a telephone receiver, patch cords and amber signal lamps beneath a radio tower at sunset',
+    },
+    pages: switchboardPages,
+    feature: featuredDispatch,
   },
 ];

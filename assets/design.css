@@ -724,3 +724,222 @@ a {
     left: calc(50cqw - 50vw);
   }
 }
+
+/* Catalog status, stamped in the same ink on the folder and the product sheet. */
+#mess-office .availability {
+  display: inline-block;
+  transform: rotate(-5deg);
+  vertical-align: middle;
+  white-space: nowrap;
+  color: light-dark(#94391e, #ffa56b);
+  font: 800 12px/1.2 var(--sans);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  outline: 3px double;
+  outline-offset: 3px;
+  border-radius: 1px;
+  padding-inline: 5px;
+  margin: 6px 6px 6px 13px;
+}
+
+/* Communications Division */
+#mess-office[data-accent='petrol'] {
+  --trim: light-dark(#18534e, #8fd2be);
+}
+#mess-office[data-accent='petrol'] .lead {
+  padding-block: 3cqw;
+}
+#mess-office[data-accent='petrol'] .reg {
+  letter-spacing: 0.055em;
+  flex-wrap: wrap;
+}
+#mess-office[data-accent='petrol'] .lead h1 {
+  font-size: clamp(60px, 9.3cqw, 106px);
+  letter-spacing: -0.074em;
+  white-space: nowrap;
+}
+#mess-office[data-accent='petrol'] h1 em {
+  letter-spacing: -0.066em;
+}
+#mess-office[data-accent='petrol'] .quip {
+  font-size: clamp(17px, 2.2cqw, 24px);
+}
+#mess-office[data-accent='petrol'] .main {
+  background: #20574d;
+  border-color: #14372f;
+  box-shadow: 0 2px #14372f;
+}
+#mess-office[data-accent='petrol'] .main:hover {
+  background: #123d38;
+}
+#mess-office[data-accent='petrol'] .main:active {
+  box-shadow: none;
+}
+#mess-office .note {
+  color: var(--pine);
+  font-size: 13px;
+  margin-top: 6px;
+  line-height: 1.45;
+  max-width: 49ch;
+}
+#mess-office .note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  margin-left: 5px;
+}
+#mess-office[data-accent='petrol'] .report h1 {
+  font-size: clamp(34px, 4.8cqw, 58px);
+}
+#mess-office[data-accent='petrol'] .cardstock .main {
+  font-size: 14px;
+  padding: 12px 14px;
+}
+#mess-office .columns p + h2 {
+  margin-top: 22px;
+}
+#mess-office .ledger {
+  margin-top: 24px;
+  border-bottom: 1px solid var(--faint);
+}
+#mess-office .support-row {
+  display: grid;
+  grid-template-columns: 27% 1fr;
+  gap: 12px 22px;
+  padding: 19px 0;
+  border-top: 1px solid var(--faint);
+  align-items: baseline;
+}
+#mess-office .support-row .label {
+  color: var(--pine);
+}
+#mess-office .support-row h2 {
+  margin-bottom: 5px;
+}
+#mess-office .support-row p {
+  font-size: 15px;
+  max-width: 62ch;
+}
+#mess-office .demo {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: start;
+  gap: 3.6cqw;
+  margin: 26px 0;
+}
+#mess-office .demo .cardstock {
+  min-height: 220px;
+}
+/* Both conversations form one readable walkthrough before enhancement. */
+#mess-office .demo [data-result]:not([hidden]) + [data-result] {
+  margin-top: 22px;
+  border-top: 1px solid var(--faint);
+  padding-top: 22px;
+}
+#mess-office .demo .stamp {
+  font-size: 16px;
+}
+#mess-office .demo .pick {
+  display: flex;
+  border-top: 1px solid var(--faint);
+  width: 100%;
+  padding: 15px 6px;
+  justify-content: start;
+  gap: 14px;
+}
+#mess-office .pick:last-of-type {
+  border-bottom: 1px solid var(--faint);
+}
+#mess-office .pick[aria-pressed='true'] {
+  color: var(--trim);
+  font-weight: 700;
+}
+#mess-office .jack {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #36281e;
+  box-shadow: inset 0 0 0 2px #382e21, inset 0 0 0 5px #d7a954;
+  flex: none;
+}
+#mess-office .pick[aria-pressed='true'] .jack {
+  background: #ffe554;
+  box-shadow: inset 0 0 0 2px #382e21, inset 0 0 0 5px #cc5918;
+}
+#mess-office .line-meta {
+  display: block;
+  margin-top: 5px;
+  font: 500 12px var(--type);
+}
+#mess-office .msg {
+  border-left: 2px solid var(--trim);
+  padding-left: 14px;
+  padding-block: 5px;
+  margin-block: 10px 8px;
+}
+/* Keep the stamp centered on the registration line without shifting the wordmark. */
+#mess-office .reg .availability {
+  margin-block: 0;
+}
+@container (max-width: 1000px) {
+  #mess-office[data-accent='petrol'] .reg {
+    font-size: 10px;
+  }
+  #mess-office .reg .availability {
+    font-size: 10px;
+    margin-left: 6px;
+    padding-inline: 2px;
+  }
+}
+@container (min-width: 681px) and (max-width: 880px) {
+  #mess-office[data-accent='petrol'] .reg:before {
+    width: 14px;
+  }
+  #mess-office[data-accent='petrol'] .reg {
+    letter-spacing: 0;
+  }
+}
+@container (min-width: 681px) and (max-width: 750px) {
+  #mess-office[data-accent='petrol'] .reg:before {
+    display: none;
+  }
+}
+@container (max-width: 790px) {
+  #mess-office[data-accent='petrol'] .lead {
+    grid-template-columns: 49% 51%;
+  }
+  #mess-office[data-accent='petrol'] .actions {
+    gap: 8px 15px;
+  }
+}
+@container (max-width: 680px) {
+  #mess-office[data-accent='petrol'] .lead {
+    padding: 26px 5cqw 21px;
+  }
+  #mess-office[data-accent='petrol'] .intro {
+    width: 100%;
+  }
+  #mess-office[data-accent='petrol'] .lead h1 {
+    font-size: clamp(54px, 17.6cqw, 85px);
+  }
+  #mess-office .note {
+    margin-inline: auto;
+  }
+  #mess-office .demo {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  #mess-office .demo .cardstock {
+    min-height: 0;
+  }
+  #mess-office .support-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+@container (max-width: 370px) {
+  #mess-office .reg .availability {
+    margin-block: 6px;
+  }
+}

@@ -8,6 +8,10 @@ This repository builds one static site at the organization root. It owns headqua
 | `/shallow-thought/` | Shallow Thought overview, quick start and featured case |
 | `/shallow-thought/cases/001/` | A recorded formatter investigation with two follow-up choices |
 | `/shallow-thought/docs/` | Operator’s manual and a local experiment |
+| `/xenovox/` | Xenovox overview and agent switchboard |
+| `/xenovox/dispatches/001/` | Fictional conversations and a local queue simulation |
+| `/xenovox/docs/` | Operator’s manual for pairing, reading and queue permissions |
+| `/xenovox/support/` | Host, browser and agent compatibility |
 
 ## Build and preview
 
@@ -61,7 +65,9 @@ For example, a third entry for a fictional notebook could look like this after a
 
 Only the literal visibility `public` enters the build. Missing visibility and drafts are filtered before rendering or copying project assets. The catalog stays on the build side. The browser receives the resulting pages and their local assets. There is no client project list or separate search index. Filtering protects the generated site. Anyone can read files committed to this repository.
 
-The overview uses the summary by default. Supply `introduction`, `motto`, `links.source`, a featured section or product-specific pages when there is content to support them. Omit `accent` for the original rust trim. For a larger project, follow [Shallow Thought](_src/shallow-thought.mjs). Each child page declares a lowercase relative path ending in `/`, navigation label, document title, action and HTML renderer. A primary page supplies the leading action. A local script can enhance an individual page. Shared layout and navigation live in [_src/layout.mjs](_src/layout.mjs).
+Release availability is independent of visibility. For an announced project, set `availability: 'coming-soon'` to stamp both the directory entry and the overview. When the release is available, change that field to `'released'`, keep `visibility: 'public'`, then sync and test. Omitting availability preserves the original unstamped layout. Release status never creates a link or changes a route.
+
+The overview uses the summary by default. Supply `introduction`, `motto`, `links.source`, a featured section or product-specific pages when there is content to support them. Omit `accent` for the original rust trim. For a larger project, follow [Shallow Thought](_src/shallow-thought.mjs). Each child page declares a lowercase relative path ending in `/`, navigation label, document title, action and HTML renderer. A primary page supplies the leading action. Set `outline` to override its navigation styling. A child page with a `note` appears as an inline link below the actions, outside the masthead. Use `italicSuffix` to emphasize the end of a single-word name and `footer` to customize the division and slogan. A local script can enhance an individual page. Shared layout and navigation live in [_src/layout.mjs](_src/layout.mjs).
 
 ## Sources and behavior
 
@@ -70,6 +76,8 @@ The overview uses the summary by default. Supply `introduction`, `motto`, `links
 The manual was checked against [276a872](https://github.com/mess-hq/ShallowThought/commit/276a87234b32baff5e61aa4ea05fa6f176d68e7c). The six handoff commands were run sequentially in a fresh directory with a locked release build and Go 1.27.5 on Linux. Ordered passed six cases and recorded two timings. Sorted failed first-occurrence order and skipped timing. The manual names the two report paths, links to the build and guides, and clarifies the shell, absolute PATH and lack of a memory limit or sandbox.
 
 Case 001 replays the [long-tab report](https://github.com/mess-hq/ShallowThought/blob/main/examples/follow-up/reports/tab.txt). A euro sign leaves both predictions possible. Newline separates them. The original mismatch still rejects the candidate. The page sends no prompts and executes no visitor code. Selection updates the local status, `?test=euro` or `?test=newline`, and tab storage when available. Explicit URLs take precedence. Without JavaScript, both results are readable.
+
+Dispatch 001 is a self-contained simulation. Switching lines preserves the queued question on Platform tests. Restart and reload return to Release notes. The walkthrough is readable without JavaScript. The simulation uses no storage or network services.
 
 ## Visual checks
 
