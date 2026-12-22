@@ -98,3 +98,60 @@ test('invalid routes, collisions and incomplete content fail the build', () => {
   assert.throws(() => render([{ ...sample, cli: undefined }]), /Missing cli/);
   assert.throws(() => render([{ ...sample, art: undefined }]), /artwork/);
 });
+
+const vox = projects.find((p) => p.slug === 'xenovox');
+
+test('Xenovox has four public destinations and two overview actions', (t) => {
+  const dir = emptyDir(t);
+  const routes = build(projects, dir);
+  const sitemap = readFileSync(join(dir, 'sitemap.xml'), 'utf8');
+  const home = routes.get('/xenovox/');
+  const paths = ['/xenovox/', '/xenovox/dispatches/001/', '/xenovox/docs/', '/xenovox/support/'];
+  assert.deepEqual([...routes.keys()].filter((path) => path.startsWith('/xenovox/')), paths);
+  for (const path of paths) {
+    const html = routes.get(path);
+    assert.ok(sitemap.includes(path + '</loc>'));
+    assert.match(html, /Communications Division/);
+    assert.doesNotMatch(html, /github\.com|download|private preview|<a [^>]*href="https?:/i);
+    if (path !== '/xenovox/') assert.match(html, /class="control back" href="\/xenovox\/"/);
+  }
+  assert.match(routes.get('/'), /Project &nbsp; 02[^]*Explore Xenovox/);
+  assert.match(home, /Xeno<em>vox<\/em>/);
+  assert.match(home, /Fig\. 02 &nbsp; \/ &nbsp; Agent switchboard/);
+  assert.match(home, /class="note".*href="\/xenovox\/support\/"/);
+  assert.equal(home.match(/class="actions">(.*?)<\/div>/)[1].match(/<a /g).length, 2);
+  assert.match(home, /href="\/xenovox\/dispatches\/001\/">Try the demo/);
+  assert.match(home, /href="\/xenovox\/dispatches\/001\/">Connect a line/);
+});
+
+test('publication controls files while availability only controls the stamp', (t) => {
+  const clean = emptyDir(t);
+  const hidden = emptyDir(t);
+  build([first], clean);
+  build([first, { ...vox, visibility: 'draft', availability: 'released' }], hidden);
+  checkMirror(clean, hidden);
+
+  const upcoming = render([first, { ...vox, availability: 'coming-soon' }]).routes;
+  const released = render([first, { ...vox, availability: 'released' }]).routes;
+  const stamp = ' <span class="availability">Coming soon</span>';
+  assert.deepEqual([...upcoming.keys()], [...released.keys()]);
+  for (const [path, html] of upcoming) {
+    assert.equal(html.includes(stamp), path === '/' || path === '/xenovox/');
+    assert.equal(html.replace(stamp, ''), released.get(path));
+    assert.doesNotMatch(released.get(path), /Coming soon/i);
+  }
+  assert.throws(() => render([{ ...vox, availability: 'unknown' }]), /availability/);
+});
+
+test('the inline wordmark and optional copy remain escaped', () => {
+  const unsafe = '<tag>&"';
+  const page = { path: 'info/', note: unsafe, label: unsafe, render: () => '' };
+  const product = {
+    ...sample, name: 'Example' + unsafe, italicSuffix: unsafe, pages: [page],
+    footer: { division: unsafe, slogan: unsafe },
+  };
+  const home = render([product]).routes.get('/field-notes/');
+  assert.doesNotMatch(home, /<tag>/);
+  assert.match(home, /Example<em>&lt;tag>&amp;&quot;<\/em>/);
+  assert.throws(() => render([{ ...product, italicSuffix: 'other' }]), /suffix/);
+});

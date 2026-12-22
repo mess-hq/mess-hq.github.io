@@ -9,6 +9,12 @@ BASE = environ.get("SITE_URL", "http://127.0.0.1:8008").rstrip("/")
 HOME = "/shallow-thought/"
 CASE = HOME + "cases/001/"
 DOCS = HOME + "docs/"
+VOX = "/xenovox/"
+DISPATCH = VOX + "dispatches/001/"
+MANUAL = VOX + "docs/"
+SUPPORT = VOX + "support/"
+PAGES = {"/": "hq", HOME: "product", DOCS: "manual", VOX: "xenovox",
+         MANUAL: "operator", SUPPORT: "support", DISPATCH: "read", CASE: None}
 errors = []
 captures = environ.get("CAPTURE_DIR")
 
@@ -32,6 +38,18 @@ def check_layout(page):
     assert page.locator("h1").count() == 1
     seal = page.locator(".federal i").bounding_box()
     assert all(abs(seal[axis] - 32) < 0.01 for axis in ("width", "height")), seal
+    if urlsplit(page.url).path == VOX:
+        assert page.get_by_role("heading", name="Xenovox", exact=True).count() == 1
+        assert page.get_by_role("img", name="A green operator’s switchboard").count() == 1
+        assert page.evaluate("""() => {
+          const h = document.querySelector("h1");
+          const em = h.querySelector("em");
+          return Math.abs(h.offsetHeight - parseFloat(getComputedStyle(h).lineHeight)) < 1
+            && getComputedStyle(h).fontWeight === "800"
+            && getComputedStyle(em).fontWeight === "650"
+            && getComputedStyle(em).fontStyle === "italic"
+            && [...document.fonts].filter(f => f.status === 'loaded').length === 3;
+        }""")
     if urlsplit(page.url).path == DOCS:
         assert page.locator(".cardstock pre").evaluate("""el => {
           const style = getComputedStyle(el);
@@ -55,6 +73,60 @@ def follow(page, target, path):
     page.wait_for_load_state()
 
 
+def check_dispatch(page, width, theme):
+    notes = page.locator('[data-line="notes"]')
+    tests = page.locator('[data-line="tests"]')
+    queue = page.locator(".transmit")
+    restart = page.locator(".restart")
+    card = page.locator('.cardstock[aria-live="polite"]')
+    question = "Did that include the Linux tests?"
+    requests = []
+
+    def record(request):
+        requests.append(request.url)
+
+    def read_only():
+        assert notes.get_attribute("aria-pressed") == "true"
+        assert "read-only" in card.inner_text()
+        assert question not in card.inner_text()
+        assert not queue.is_visible()
+        assert not card.locator(".stamp").is_visible()
+
+    page.on("request", record)
+    read_only()
+    tests.press("Space")
+    assert tests.get_attribute("aria-pressed") == "true"
+    assert "The tests passed." in card.inner_text()
+    assert question in card.inner_text()
+    check_layout(page)
+    tests.blur()
+    capture(page, "queue", width, theme)
+    queue.press("Enter")
+    assert restart.evaluate("""el => document.activeElement === el
+        && el.getBoundingClientRect().bottom <= innerHeight + 1""")
+    assert not queue.is_visible()
+    queue.dispatch_event("click")
+    assert card.inner_text().count(question) == 1
+    assert card.locator(".stamp:visible").text_content() == "Queued"
+    assert "Codex decides when" in card.inner_text()
+    check_layout(page)
+    restart.blur()
+    capture(page, "queued", width, theme)
+    notes.press("Enter")
+    read_only()
+    tests.press("Enter")
+    assert card.locator(".stamp").is_visible()
+    assert not queue.is_visible()
+    restart.press("Space")
+    assert notes.evaluate("el => document.activeElement === el")
+    read_only()
+    tests.press("Space")
+    assert queue.is_visible()
+    assert not card.locator(".stamp").is_visible()
+    page.remove_listener("request", record)
+    assert not requests, requests
+
+
 with sync_playwright() as pw:
     if environ.get("BROWSER") == "firefox":
         browser = pw.firefox.launch()
@@ -66,29 +138,49 @@ with sync_playwright() as pw:
         monitor(page)
         for width in [1440, 1024, 791, 790, 681, 680, 390, 320]:
             page.set_viewport_size({"width": width, "height": 800})
-            for path in ["/", HOME, DOCS, CASE]:
+            for path in PAGES:
                 assert page.goto(BASE + path).status in (200, 304), path
                 check_layout(page)
-                if path != CASE:
-                    capture(page, {"/": "hq", HOME: "product", DOCS: "manual"}[path], width, theme)
+                if PAGES[path]:
+                    capture(page, PAGES[path], width, theme)
                 # Tab through every control, including the nested title link.
-                for _ in range(page.locator("a, button").count()):
+                for _ in range(page.locator("a:visible, button:visible").count()):
                     page.keyboard.press("Tab")
                     assert page.evaluate("""() => {
                       const el = document.activeElement;
                       return el.matches('a,button') && getComputedStyle(el).outlineStyle !== 'none'
                     }"""), (width, path)
-            for test in ["euro", "newline"]:
-                page.locator(f'[data-test="{test}"]').press("Space")
-                check_layout(page)
-                page.locator(f'[data-test="{test}"]').blur()
-                capture(page, test, width, theme)
+                if path == DISPATCH:
+                    check_dispatch(page, width, theme)
+                if path == CASE:
+                    for test in ["euro", "newline"]:
+                        page.locator(f'[data-test="{test}"]').press("Space")
+                        check_layout(page)
+                        page.locator(f'[data-test="{test}"]').blur()
+                        capture(page, test, width, theme)
         page.close()
 
     page = browser.new_page(device_scale_factor=2)
     monitor(page)
     page.goto(BASE)
-    follow(page, "#projects .control", HOME)
+    follow(page, f'#projects .control[href="{VOX}"]', VOX)
+    assert page.locator(".rig img").evaluate("i => i.currentSrc.endsWith('agent-switchboard-2x.png')")
+    for link in [".actions .main", ".file .control", "nav a:first-child"]:
+        follow(page, link, DISPATCH)
+        page.reload()
+        assert page.locator('[data-result="notes"]').is_visible()
+        page.go_back()
+        assert page.url == BASE + VOX
+    follow(page, ".note a", SUPPORT)
+    follow(page, ".actions a:last-child", MANUAL)
+    follow(page, ".actions a", SUPPORT)
+    follow(page, ".back", VOX)
+    follow(page, ".actions a:last-child", MANUAL)
+    follow(page, ".cardstock a", DISPATCH)
+    follow(page, ".actions a", MANUAL)
+    follow(page, ".back", VOX)
+    follow(page, ".wordmark", "/")
+    follow(page, f'#projects .control[href="{HOME}"]', HOME)
     assert page.locator(".rig img").evaluate("i => i.currentSrc.endsWith('-2x.png')")
     follow(page, ".actions .main", DOCS)
     page.go_back()
@@ -120,6 +212,11 @@ with sync_playwright() as pw:
     page.add_init_script("""Object.defineProperty(window, "sessionStorage", {
         get() {throw new DOMException("Storage disabled", "SecurityError")}
     })""")
+    page.goto(BASE + DISPATCH)
+    check_layout(page)
+    check_dispatch(page, 1280, "light")
+    page.reload()
+    assert page.locator('[data-result="notes"]').is_visible()
     page.goto(BASE + CASE)
     page.locator('[data-test="newline"]').click()
     page.reload()
@@ -128,13 +225,18 @@ with sync_playwright() as pw:
 
     page = browser.new_page(java_script_enabled=False)
     monitor(page)
-    for path in ["/", HOME, DOCS, CASE]:
+    for path in PAGES:
         assert page.goto(BASE + path).status in (200, 304), path
         assert page.locator("main").is_visible()
-        if path in ["/", HOME]:
+        if path == DISPATCH:
+            assert page.locator("button:visible").count() == 0
+            assert page.locator("[data-result]:visible").count() == 2
+            assert "Codex would decide" in page.locator("main").inner_text()
+        if path in ["/", HOME, VOX]:
             assert page.locator(".rig img").is_visible()
-    assert page.locator(".stamp:visible").count() == 2
-    assert not page.locator(".choice").is_visible()
+        if path == CASE:
+            assert page.locator(".stamp:visible").count() == 2
+            assert not page.locator(".choice").is_visible()
     browser.close()
     assert not errors, errors
-    print("Passed layouts, keyboard focus, routes, history, case state, assets and no-JS fallback")
+    print("Passed layouts, keyboard focus, routes, history, case and dispatch state, assets and no-JS fallback")
