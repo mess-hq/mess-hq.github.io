@@ -1,0 +1,7 @@
+# The existing branch-based Pages build serves the checked-in static pages.
+exclude:
+  - README.md
+  - LICENSE
+  - _tests
+  - _src
+  - _site

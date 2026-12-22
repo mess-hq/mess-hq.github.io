@@ -1,0 +1,33 @@
+Shallow Thought  /  Local font sources
+21 December 2026
+
+Unmodified font and license files from google/fonts. Filenames in this kit
+are shortened. The Git blob IDs identify the exact retrieved bytes. Keep
+the licenses with the fonts. System fonts remain on the reader's device.
+
+Fraunces.ttf
+  https://github.com/google/fonts/blob/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf
+  Google Fonts Git blob 8210f9488d3c732359a9292dd09aca3f2bae830e
+
+Fraunces-Italic.ttf
+  https://github.com/google/fonts/blob/main/ofl/fraunces/Fraunces-Italic%5BSOFT,WONK,opsz,wght%5D.ttf
+  Google Fonts Git blob 2ddf59a11b89a3d6b2816ea6ae7965026c08143a
+
+DM-Sans.ttf
+  https://github.com/google/fonts/blob/main/ofl/dmsans/DMSans%5Bopsz,wght%5D.ttf
+  Google Fonts Git blob c672f98060af9b2c85fca704ebd5ad9a8717c1df
+
+DM-Sans-OFL.txt
+  https://github.com/google/fonts/blob/main/ofl/dmsans/OFL.txt
+  Google Fonts Git blob 4430b85ac62998e2edb914360f9ebdfe43f4deaa
+
+Fraunces-OFL.txt
+  https://github.com/google/fonts/blob/main/ofl/fraunces/OFL.txt
+  Google Fonts Git blob 22fa7ce5733434d0c634f6e55116f410858e938c
+
+Original stylesheet request preserved in reference/approved.html
+https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,72,800;1,72,650&family=DM+Sans:wght@400;500;600;700&display=swap
+
+The offline build pins Fraunces optical size 72, with the native defaults
+SOFT 0 and WONK 1. DM Sans keeps optical size 9, the file default. No
+system copy of Georgia or SF Mono is included.
