@@ -1,0 +1,24 @@
+@font-face {
+  font-family: "Fraunces";
+  src: url("./Fraunces.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  font-variation-settings: "opsz" 72;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("./Fraunces-Italic.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  font-variation-settings: "opsz" 72;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("./DM-Sans.ttf") format("truetype");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+  font-variation-settings: "opsz" 9;
+}

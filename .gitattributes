@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Keep the supplied OFL text, including upstream whitespace, byte-for-byte.
+assets/fonts/*-OFL.txt -text -whitespace
