@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -141,6 +142,40 @@ test('publication controls files while availability only controls the stamp', (t
     assert.doesNotMatch(released.get(path), /Coming soon/i);
   }
   assert.throws(() => render([{ ...vox, availability: 'unknown' }]), /availability/);
+});
+
+test('only the Shallow Thought overview uses the illustrated employee', (t) => {
+  const out = emptyDir(t);
+  const routes = build(projects, out);
+  const { file, width, height, alt } = first.art;
+  assert.equal(file, 'shallow-thought-hero.webp');
+  assert.equal(first.art.retina, undefined);
+  const image = readFileSync(join(out, 'assets', file));
+  assert.equal(
+    createHash('sha256').update(image).digest('hex'),
+    '3a3137ab87abf4347fc2a9ff43f735c5c5ba1cc2aef5a05ce74597a5e95cae1d',
+    'the build must preserve the approved Fig. 01 WebP',
+  );
+  // VP8X stores the alpha flag and the canvas dimensions minus one.
+  assert.equal(image.toString('ascii', 8, 16), 'WEBPVP8X');
+  assert.ok(image[20] & 0x10, 'transparent background');
+  assert.equal(image.readUIntLE(24, 3) + 1, width);
+  assert.equal(image.readUIntLE(27, 3) + 1, height);
+
+  for (const [path, html] of routes) {
+    assert.doesNotMatch(html, /research-terminal|shallow-thought-idle/);
+    assert.equal(html.split(file).length - 1, path === '/shallow-thought/' ? 1 : 0, path);
+  }
+  const page = routes.get('/shallow-thought/');
+  assert.match(page, /The second greatest computer of all time\./);
+  assert.match(page, /Fig\. 01 &nbsp; \/ &nbsp; Research terminal/);
+  assert.match(page, /<figure class="rig">\s*<img src="\/assets\/shallow-thought-hero\.webp"/);
+  assert.equal(page.match(/<main>[^]*?<\/main>/)[0].match(/<img /g).length, 1);
+  assert.ok(page.includes(`width="${width}" height="${height}" alt="${alt}"`));
+
+  const hidden = emptyDir(t);
+  build([{ ...first, visibility: 'draft' }, vox], hidden);
+  assert.ok(!existsSync(join(hidden, 'assets', file)));
 });
 
 test('the inline wordmark and optional copy remain escaped', () => {
