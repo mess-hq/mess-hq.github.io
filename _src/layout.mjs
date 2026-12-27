@@ -119,6 +119,9 @@ function overview(p) {
   const name = p.italicSuffix
     ? `${text(p.name.slice(0, -p.italicSuffix.length))}<em>${text(p.italicSuffix)}</em>`
     : text(first) + (rest.length ? `<br><em>${text(rest.join(' '))}</em>` : '');
+  const portrait = p.portrait
+    ? `<img class="portrait" src="/assets/${text(p.portrait)}" width="512" height="512" alt="">`
+    : '';
   const notes = p.pages.filter((page) => page.note).map((page) =>
     `<p class="note">${text(page.note)} <a href="${p.url + page.path}">${text(page.label)} →</a></p>`,
   );
@@ -135,7 +138,7 @@ function overview(p) {
 <div class="intro">
 <div class="label reg">${text(p.category)} &nbsp; / &nbsp; ${text(p.cli)}${availability(p)}</div>
 <h1${rest.length ? '' : ' class="single"'}><a href="${p.url}"${p.italicSuffix ? ` aria-label="${text(p.name)}"` : ''}>${name}</a></h1>
-${p.motto ? `<p class="quip">${text(p.motto)}</p>` : ''}
+${p.motto ? `<p class="quip">${portrait}${text(p.motto)}</p>` : ''}
 <p class="about">${text(p.introduction ?? p.summary)}</p>
 ${actions.length ? `<div class="actions">${actions.join('')}</div>` : ''}${notes.join('')}
 </div>
@@ -161,6 +164,8 @@ export function render(catalog) {
       throw Error('Invalid name suffix for ' + slug);
     if (!project.art?.alt || !project.art.caption || !project.art.width || !project.art.height)
       throw Error('Incomplete artwork for ' + slug);
+    if (project.portrait && !project.motto?.trim())
+      throw Error('Portrait requires a motto for ' + slug);
     if (
       typeof slug !== 'string' ||
       !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) ||

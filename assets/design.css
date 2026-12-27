@@ -193,6 +193,19 @@ a {
     serif;
   letter-spacing: -0.035em;
 }
+#mess-office .quip:has(.portrait) {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  vertical-align: top;
+  align-items: center;
+  gap: clamp(9px, 1.1cqw, 14px);
+  text-align: left;
+  text-wrap: balance;
+}
+#mess-office .quip .portrait {
+  width: clamp(48px, 6cqw, 72px);
+  height: auto;
+}
 #mess-office .about {
   font: 400 clamp(15px, 1.76cqw, 20px)/1.47 var(--sans);
   letter-spacing: -0.015em;
@@ -701,6 +714,12 @@ a {
 }
 #mess-office .report dl {
   overflow-wrap: normal;
+}
+@container (max-width:420px) {
+  /* Center the portrait with the two lines of text when the motto wraps. */
+  #mess-office .quip:has(.portrait) {
+    grid-template-columns: auto minmax(0, 16ch);
+  }
 }
 @container (max-width:360px) {
   #mess-office .report dl {

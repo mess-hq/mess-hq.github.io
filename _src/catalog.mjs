@@ -17,6 +17,7 @@ export const projects = [
     introduction:
       'Run experiments with AI coding agents on your machine. You set the question, tests, and budget. Shallow Thought checks the results and saves the evidence for you to review.',
     motto: 'The second greatest computer of all time.',
+    portrait: 'shallow-thought-idle.png',
     art: {
       file: 'research-terminal.png',
       retina: 'research-terminal-2x.png',

@@ -93,3 +93,19 @@ BROWSER=firefox python3 _tests/browser.py
 ```
 
 Set `SITE_URL` for a different preview origin, `CHROMIUM` for a local Chromium executable, or `CAPTURE_DIR` to save public PNGs outside the checkout. The browser suite covers both themes, breakpoints, keyboard focus, history, direct links, high-density artwork, disabled storage and disabled JavaScript.
+
+## Shallow Thought portrait
+
+The optional `portrait` field names a local 512 × 512 image beside the project
+`motto`. Shallow Thought uses the idle pose with empty alt text because it
+repeats the identity in the heading. Case 001 carries its own evidence.
+
+- Local copy at `assets/shallow-thought-idle.png` (512 × 512, 140,678 bytes).
+- Source [idle.png](https://github.com/mess-hq/ShallowThought/blob/a96be912d37113980f05c416086b90d92adcff8a/assets/brand/exports/idle.png) from Shallow Thought.
+- SHA-256 `49e67e0128200e0fa09eb78ecc60007f876d47cfbaa4d85d7eb7cd80f6dcec8a`.
+
+For an update, compare the image with the product's
+[manifest](https://github.com/mess-hq/ShallowThought/blob/a96be912d37113980f05c416086b90d92adcff8a/assets/brand/manifest.tsv)
+at the approved revision. Copy the verified export without modifying its square
+canvas, update both links, the file size and the digest, then run the build and visual checks.
+The build uses local assets only.
