@@ -32,6 +32,7 @@ def monitor(page):
 
 
 def check_hero(page, *, fallback=False):
+    assert page.locator("img.portrait").count() == 0
     image = page.locator(".rig img")
     alt = image.get_attribute("alt")
     assert alt.startswith("Shallow Thought, an orange computer")

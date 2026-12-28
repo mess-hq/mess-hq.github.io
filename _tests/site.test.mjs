@@ -149,6 +149,7 @@ test('only the Shallow Thought overview uses the illustrated employee', (t) => {
   const routes = build(projects, out);
   const { file, width, height, alt } = first.art;
   assert.equal(file, 'shallow-thought-hero.webp');
+  assert.ok(!existsSync(join(out, 'assets', 'shallow-thought-idle.png')));
   assert.equal(first.art.retina, undefined);
   const image = readFileSync(join(out, 'assets', file));
   assert.equal(
@@ -167,7 +168,8 @@ test('only the Shallow Thought overview uses the illustrated employee', (t) => {
     assert.equal(html.split(file).length - 1, path === '/shallow-thought/' ? 1 : 0, path);
   }
   const page = routes.get('/shallow-thought/');
-  assert.match(page, /The second greatest computer of all time\./);
+  assert.match(page, /<p class="quip">The second greatest computer of all time\.<\/p>/);
+  assert.match(page, /href="\/shallow-thought\/cases\/001\/"/);
   assert.match(page, /Fig\. 01 &nbsp; \/ &nbsp; Research terminal/);
   assert.match(page, /<figure class="rig">\s*<img src="\/assets\/shallow-thought-hero\.webp"/);
   assert.equal(page.match(/<main>[^]*?<\/main>/)[0].match(/<img /g).length, 1);
@@ -176,6 +178,30 @@ test('only the Shallow Thought overview uses the illustrated employee', (t) => {
   const hidden = emptyDir(t);
   build([{ ...first, visibility: 'draft' }, vox], hidden);
   assert.ok(!existsSync(join(hidden, 'assets', file)));
+});
+
+test('an optional portrait belongs only to its public project and requires a motto', (t) => {
+  // Borrow a local file from a project outside this catalog to test asset copying.
+  const portrait = vox.art.file;
+  const product = { ...sample, portrait, motto: 'Keep notes.' };
+  assert.throws(() => render([{ ...product, motto: undefined }]), /motto/);
+
+  const dir = emptyDir(t);
+  const routes = build([first, product], dir);
+  const image = readFileSync(join(dir, 'assets', portrait));
+  assert.deepEqual(image, readFileSync(new URL('../assets/' + portrait, import.meta.url)));
+  for (const [path, html] of routes) {
+    assert.equal(html.split(portrait).length - 1, path === '/field-notes/' ? 1 : 0, path);
+  }
+  const home = routes.get('/field-notes/');
+  assert.ok(home.includes(`<p class="quip"><img class="portrait" src="/assets/${portrait}" width="512" height="512" alt="">Keep notes.</p>`));
+
+  const visible = emptyDir(t);
+  const hidden = emptyDir(t);
+  build([first], visible);
+  build([first, { ...product, visibility: 'draft' }, { ...product, visibility: undefined }], hidden);
+  checkMirror(visible, hidden);
+  assert.ok(!existsSync(join(hidden, 'assets', portrait)));
 });
 
 test('the inline wordmark and optional copy remain escaped', () => {

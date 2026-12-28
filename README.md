@@ -69,6 +69,8 @@ Release availability is independent of visibility. For an announced project, set
 
 The overview uses the summary by default. Supply `introduction`, `motto`, `links.source`, a featured section or product-specific pages when there is content to support them. Omit `accent` for the original rust trim. For a larger project, follow [Shallow Thought](_src/shallow-thought.mjs). Each child page declares a lowercase relative path ending in `/`, navigation label, document title, action and HTML renderer. A primary page supplies the leading action. Set `outline` to override its navigation styling. A child page with a `note` appears as an inline link below the actions, outside the masthead. Use `italicSuffix` to emphasize the end of a single-word name and `footer` to customize the division and slogan. A local script can enhance an individual page. Shared layout and navigation live in [_src/layout.mjs](_src/layout.mjs).
 
+The optional `portrait` field names a local 512 × 512 image beside a project’s `motto`. It has empty alt text because it repeats the identity in the heading. Shallow Thought appears only in Fig. 01, so its motto stays text-only.
+
 ## Sources and behavior
 
 [ShallowThought](https://github.com/mess-hq/ShallowThought) owns the CLI, [build instructions](https://github.com/mess-hq/ShallowThought#build-and-run-from-source), [investigation guide](https://github.com/mess-hq/ShallowThought/blob/main/docs/investigations.md), and [follow-up example and reports](https://github.com/mess-hq/ShallowThought/tree/main/examples/follow-up). Check these before changing commands, requirements or results here.
