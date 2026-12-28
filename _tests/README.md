@@ -10,7 +10,15 @@ Chromium on Linux, device scale 1, after the local fonts loaded. Open a capture 
 | Case 001 · Euro sign | [Light](captures/euro-1024-light.webp) · [Dark](captures/euro-1024-dark.webp) | [Light](captures/euro-390-light.webp) · [Dark](captures/euro-390-dark.webp) |
 | Case 001 · Newline | [Light](captures/newline-1024-light.webp) · [Dark](captures/newline-1024-dark.webp) | [Light](captures/newline-390-light.webp) · [Dark](captures/newline-390-dark.webp) |
 
-## Reference comparison
+## Shallow Thought · Fig. 01
+
+The Shallow Thought captures above show the [BRAND.2 illustration](../README.md#shallow-thought-illustration). Compare them with the [original captures at `df621b1`](https://github.com/mess-hq/mess-hq.github.io/tree/df621b12066ff1f92f6fce963474b1226aff2315/_tests/captures) at the same width and theme. Check the intact arch, keyboard and loose cable, the glove supporting the tilted head, the four drive stripes and the separate Ministry seal. With scripting disabled the WebP itself should carry the same accessible name as the canvas.
+
+To repeat the comparison, set `CAPTURE_DIR` to a separate directory for each build and follow the [browser checks](../README.md#browser-checks). The four `product-*.webp` review copies use Chromium 156 screenshots encoded with libwebp 1.6.0 at quality 93 and method 4.
+
+## Original reference comparison
+
+The following measurements and notes describe the earlier research terminal.
 
 The unmodified offline reference and product overview were captured at matching component widths in Chromium 156. Each row covers light and dark. The measurements below use the original PNG screenshots, before compression. The geometry column gives the largest absolute change in x, y, width or height across the masthead, lockup, heading, action row, illustration with caption and case folder. The last two columns give the mean absolute RGB channel difference inside the illustration box on a 0–255 scale.
 

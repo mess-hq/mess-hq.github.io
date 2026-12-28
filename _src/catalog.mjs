@@ -17,14 +17,12 @@ export const projects = [
     introduction:
       'Run experiments with AI coding agents on your machine. You set the question, tests, and budget. Shallow Thought checks the results and saves the evidence for you to review.',
     motto: 'The second greatest computer of all time.',
-    portrait: 'shallow-thought-idle.png',
     art: {
-      file: 'research-terminal.png',
-      retina: 'research-terminal-2x.png',
-      width: 1272,
-      height: 1120,
+      file: 'shallow-thought-hero.webp',
+      width: 1337,
+      height: 1177,
       caption: 'Research terminal',
-      alt: 'A vintage amber-screen computer in front of the Ministry’s towers and elevated railways at sunset',
+      alt: 'Shallow Thought, an orange computer with half-lidded amber eyes, rests his head on one glove against the Ministry skyline.',
     },
     links: {
       source,

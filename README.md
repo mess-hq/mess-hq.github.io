@@ -69,6 +69,8 @@ Release availability is independent of visibility. For an announced project, set
 
 The overview uses the summary by default. Supply `introduction`, `motto`, `links.source`, a featured section or product-specific pages when there is content to support them. Omit `accent` for the original rust trim. For a larger project, follow [Shallow Thought](_src/shallow-thought.mjs). Each child page declares a lowercase relative path ending in `/`, navigation label, document title, action and HTML renderer. A primary page supplies the leading action. Set `outline` to override its navigation styling. A child page with a `note` appears as an inline link below the actions, outside the masthead. Use `italicSuffix` to emphasize the end of a single-word name and `footer` to customize the division and slogan. A local script can enhance an individual page. Shared layout and navigation live in [_src/layout.mjs](_src/layout.mjs).
 
+The optional `portrait` field names a local 512 × 512 image beside a project’s `motto`. It has empty alt text because it repeats the identity in the heading. Shallow Thought appears only in Fig. 01, so its motto stays text-only.
+
 ## Sources and behavior
 
 [ShallowThought](https://github.com/mess-hq/ShallowThought) owns the CLI, [build instructions](https://github.com/mess-hq/ShallowThought#build-and-run-from-source), [investigation guide](https://github.com/mess-hq/ShallowThought/blob/main/docs/investigations.md), and [follow-up example and reports](https://github.com/mess-hq/ShallowThought/tree/main/examples/follow-up). Check these before changing commands, requirements or results here.
@@ -81,7 +83,25 @@ Dispatch 001 is a self-contained simulation. Switching lines preserves the queue
 
 ## Visual checks
 
-The [capture index](_tests/README.md) links desktop and mobile reviews in both themes. The original terminal and grain exports, sunburst, Fraunces faces and DM Sans are served locally. Font sources and both OFL texts are in [assets/fonts](assets/fonts). The live lockup, four bands and type settings share [one stylesheet](assets/design.css). The [campus drawing](_src/campus.mjs) adapts the supplied terminal skyline primitives. To regenerate its static plate, call `drawCampus(canvas)` on a 1704 × 1314 HTML canvas and export it as a transparent PNG.
+The [capture index](_tests/README.md) links desktop and mobile reviews in both themes. The project illustrations, paper grain, sunburst, Fraunces faces and DM Sans are served locally. Font sources and both OFL texts are in [assets/fonts](assets/fonts). The live lockup, four bands and type settings share [one stylesheet](assets/design.css). The [campus drawing](_src/campus.mjs) adapts the supplied terminal skyline primitives. To regenerate its static plate, call `drawCampus(canvas)` on a 1704 × 1314 HTML canvas and export it as a transparent PNG.
+
+### Shallow Thought illustration
+
+The Shallow Thought overview uses one local [illustration](assets/shallow-thought-hero.webp) in Fig. 01. The drawing combines the skyline from the [original research terminal](https://github.com/mess-hq/mess-hq.github.io/blob/df621b12066ff1f92f6fce963474b1226aff2315/assets/research-terminal.png) at `df621b1` with the [original idle pose](https://github.com/mess-hq/ShallowThought/blob/d4a5f5a83bcc1266cc772e570f5e70c1f326db46/assets/brand/exports/idle.png) at `d4a5f5a`. The product owns the character. The website owns this scene. The small bezel dial is separate from the 24-ray Ministry seal in the masthead.
+
+For new comparisons use the [BRAND.1a idle portrait](https://github.com/mess-hq/ShallowThought/blob/69213d76c4edc311cf9723d2e54bf5e122cd6fe8/assets/brand/exports/idle.png) and [asset manifest](https://github.com/mess-hq/ShallowThought/blob/69213d76c4edc311cf9723d2e54bf5e122cd6fe8/assets/brand/manifest.tsv) at [69213d7](https://github.com/mess-hq/ShallowThought/commit/69213d76c4edc311cf9723d2e54bf5e122cd6fe8). The [website handoff](https://github.com/mess-hq/ShallowThought/blob/69213d76c4edc311cf9723d2e54bf5e122cd6fe8/assets/brand/README.md#website-handoff) preserves the full skyline scene. The product portrait serves as a reference only.
+
+| Source | SHA-256 |
+| --- | --- |
+| Original website skyline at `df621b1` | `376abbd16a2b94c3e7f38a71491f38fbb460fb40cd9210ea1d686a49cff43528` |
+| Original idle pose at `d4a5f5a` | `49e67e0128200e0fa09eb78ecc60007f876d47cfbaa4d85d7eb7cd80f6dcec8a` |
+| BRAND.1a idle reference at `69213d7` | `6c426c38327fb9f278e5d59f36a53d1e83ceab7a351e137f6dda8919a502ede8` |
+| Illustrated PNG from the design kit | `b0ada092024394e489855f3bc001433bda4e3da62b4828e8754f506e21ec82b5` |
+| Served WebP | `3a3137ab87abf4347fc2a9ff43f735c5c5ba1cc2aef5a05ce74597a5e95cae1d` |
+
+The build copies the 626,732-byte transparent WebP unchanged. At 1337 × 1177 pixels it covers the widest rendering (about 591 CSS pixels) at 2× density. The canvas and the static fallback use the same file. Keep the source PNG, pose reference and comparison tools outside the site.
+
+### Browser checks
 
 For optional end-to-end tests, install Python Playwright and its browsers in a development environment. With the preview running in another terminal, run the following from the repository root.
 
@@ -93,19 +113,3 @@ BROWSER=firefox python3 _tests/browser.py
 ```
 
 Set `SITE_URL` for a different preview origin, `CHROMIUM` for a local Chromium executable, or `CAPTURE_DIR` to save public PNGs outside the checkout. The browser suite covers both themes, breakpoints, keyboard focus, history, direct links, high-density artwork, disabled storage and disabled JavaScript.
-
-## Shallow Thought portrait
-
-The optional `portrait` field names a local 512 × 512 image beside the project
-`motto`. Shallow Thought uses the idle pose with empty alt text because it
-repeats the identity in the heading. Case 001 carries its own evidence.
-
-- Local copy at `assets/shallow-thought-idle.png` (512 × 512, 140,678 bytes).
-- Source [idle.png](https://github.com/mess-hq/ShallowThought/blob/a96be912d37113980f05c416086b90d92adcff8a/assets/brand/exports/idle.png) from Shallow Thought.
-- SHA-256 `49e67e0128200e0fa09eb78ecc60007f876d47cfbaa4d85d7eb7cd80f6dcec8a`.
-
-For an update, compare the image with the product's
-[manifest](https://github.com/mess-hq/ShallowThought/blob/a96be912d37113980f05c416086b90d92adcff8a/assets/brand/manifest.tsv)
-at the approved revision. Copy the verified export without modifying its square
-canvas, update both links, the file size and the digest, then run the build and visual checks.
-The build uses local assets only.

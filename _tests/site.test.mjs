@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -98,7 +98,6 @@ test('invalid routes, collisions and incomplete content fail the build', () => {
   assert.throws(() => render([{ ...first, pages: [...first.pages, first.pages[0]] }]), /route/);
   assert.throws(() => render([{ ...sample, cli: undefined }]), /Missing cli/);
   assert.throws(() => render([{ ...sample, art: undefined }]), /artwork/);
-  assert.throws(() => render([{ ...first, motto: undefined }]), /motto/);
 });
 
 const vox = projects.find((p) => p.slug === 'xenovox');
@@ -145,6 +144,66 @@ test('publication controls files while availability only controls the stamp', (t
   assert.throws(() => render([{ ...vox, availability: 'unknown' }]), /availability/);
 });
 
+test('only the Shallow Thought overview uses the illustrated employee', (t) => {
+  const out = emptyDir(t);
+  const routes = build(projects, out);
+  const { file, width, height, alt } = first.art;
+  assert.equal(file, 'shallow-thought-hero.webp');
+  assert.ok(!existsSync(join(out, 'assets', 'shallow-thought-idle.png')));
+  assert.equal(first.art.retina, undefined);
+  const image = readFileSync(join(out, 'assets', file));
+  assert.equal(
+    createHash('sha256').update(image).digest('hex'),
+    '3a3137ab87abf4347fc2a9ff43f735c5c5ba1cc2aef5a05ce74597a5e95cae1d',
+    'the build must preserve the approved Fig. 01 WebP',
+  );
+  // VP8X stores the alpha flag and the canvas dimensions minus one.
+  assert.equal(image.toString('ascii', 8, 16), 'WEBPVP8X');
+  assert.ok(image[20] & 0x10, 'transparent background');
+  assert.equal(image.readUIntLE(24, 3) + 1, width);
+  assert.equal(image.readUIntLE(27, 3) + 1, height);
+
+  for (const [path, html] of routes) {
+    assert.doesNotMatch(html, /research-terminal|shallow-thought-idle/);
+    assert.equal(html.split(file).length - 1, path === '/shallow-thought/' ? 1 : 0, path);
+  }
+  const page = routes.get('/shallow-thought/');
+  assert.match(page, /<p class="quip">The second greatest computer of all time\.<\/p>/);
+  assert.match(page, /href="\/shallow-thought\/cases\/001\/"/);
+  assert.match(page, /Fig\. 01 &nbsp; \/ &nbsp; Research terminal/);
+  assert.match(page, /<figure class="rig">\s*<img src="\/assets\/shallow-thought-hero\.webp"/);
+  assert.equal(page.match(/<main>[^]*?<\/main>/)[0].match(/<img /g).length, 1);
+  assert.ok(page.includes(`width="${width}" height="${height}" alt="${alt}"`));
+
+  const hidden = emptyDir(t);
+  build([{ ...first, visibility: 'draft' }, vox], hidden);
+  assert.ok(!existsSync(join(hidden, 'assets', file)));
+});
+
+test('an optional portrait belongs only to its public project and requires a motto', (t) => {
+  // Borrow a local file from a project outside this catalog to test asset copying.
+  const portrait = vox.art.file;
+  const product = { ...sample, portrait, motto: 'Keep notes.' };
+  assert.throws(() => render([{ ...product, motto: undefined }]), /motto/);
+
+  const dir = emptyDir(t);
+  const routes = build([first, product], dir);
+  const image = readFileSync(join(dir, 'assets', portrait));
+  assert.deepEqual(image, readFileSync(new URL('../assets/' + portrait, import.meta.url)));
+  for (const [path, html] of routes) {
+    assert.equal(html.split(portrait).length - 1, path === '/field-notes/' ? 1 : 0, path);
+  }
+  const home = routes.get('/field-notes/');
+  assert.ok(home.includes(`<p class="quip"><img class="portrait" src="/assets/${portrait}" width="512" height="512" alt="">Keep notes.</p>`));
+
+  const visible = emptyDir(t);
+  const hidden = emptyDir(t);
+  build([first], visible);
+  build([first, { ...product, visibility: 'draft' }, { ...product, visibility: undefined }], hidden);
+  checkMirror(visible, hidden);
+  assert.ok(!existsSync(join(hidden, 'assets', portrait)));
+});
+
 test('the inline wordmark and optional copy remain escaped', () => {
   const unsafe = '<tag>&"';
   const page = { path: 'info/', note: unsafe, label: unsafe, render: () => '' };
@@ -156,30 +215,4 @@ test('the inline wordmark and optional copy remain escaped', () => {
   assert.doesNotMatch(home, /<tag>/);
   assert.match(home, /Example<em>&lt;tag>&amp;&quot;<\/em>/);
   assert.throws(() => render([{ ...product, italicSuffix: 'other' }]), /suffix/);
-});
-
-test('the verified idle portrait appears only beside the public Shallow Thought motto', (t) => {
-  const dir = emptyDir(t);
-  const routes = build(projects, dir);
-  const file = 'shallow-thought-idle.png';
-  const image = readFileSync(join(dir, 'assets', file));
-  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-  const digest = createHash('sha256').update(image).digest('hex');
-  assert.ok(readme.includes(digest), 'portrait must match its documented SHA-256');
-  assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [512, 512]);
-  for (const [route, html] of routes) {
-    assert.equal(html.split(file).length - 1, route === '/shallow-thought/' ? 1 : 0, route);
-  }
-  const home = routes.get('/shallow-thought/');
-  assert.match(home, /class="quip"><img class="portrait" src="\/assets\/shallow-thought-idle\.png" width="512" height="512" alt="">The second greatest/);
-  assert.match(home, /<img src="\/assets\/research-terminal\.png"/);
-  assert.match(home, /href="\/shallow-thought\/cases\/001\/"/);
-
-  const visible = emptyDir(t);
-  const hidden = emptyDir(t);
-  build([vox], visible);
-  build([vox, { ...first, visibility: 'draft' }, { ...first, visibility: undefined }], hidden);
-  checkMirror(visible, hidden);
-  assert.throws(() => readFileSync(join(hidden, 'assets', file)), { code: 'ENOENT' });
 });

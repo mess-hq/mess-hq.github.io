@@ -31,25 +31,24 @@ def monitor(page):
     page.on("request", lambda r: errors.append(r.url) if not r.url.startswith(BASE + "/") else None)
 
 
-def check_portrait(page):
-    portrait = page.locator("img.portrait")
-    if urlsplit(page.url).path != HOME:
-        assert portrait.count() == 0
-        return
-    assert portrait.count() == 1 and portrait.is_visible()
-    assert portrait.get_attribute("alt") == ""
-    assert portrait.evaluate("i => i.naturalWidth === 512 && i.naturalHeight === 512")
-    box = portrait.bounding_box()
-    assert 48 <= box["width"] <= 72 and abs(box["width"] - box["height"]) < 1
-    assert box["x"] >= 0 and box["x"] + box["width"] <= page.viewport_size["width"]
-    if page.viewport_size["width"] <= 390:
-        # Measure the visible motto and portrait together, excluding spare line width.
-        assert portrait.evaluate("""img => {
-          const range = document.createRange();
-          range.selectNodeContents(img.parentElement);
-          const {left, right} = range.getBoundingClientRect();
-          return Math.abs((left + right - document.documentElement.clientWidth) / 2) < 16;
-        }""")
+def check_hero(page, *, fallback=False):
+    assert page.locator("img.portrait").count() == 0
+    image = page.locator(".rig img")
+    alt = image.get_attribute("alt")
+    assert alt.startswith("Shallow Thought, an orange computer")
+    assert page.get_by_role("img", name=alt, exact=True).count() == 1
+    assert image.evaluate("""i => i.currentSrc.endsWith('/shallow-thought-hero.webp')
+        && i.naturalWidth === 1337 && i.naturalHeight === 1177""")
+    assert image.is_visible() == fallback
+    hero = image if fallback else page.locator(".rig canvas")
+    assert hero.is_visible()
+    assert hero.evaluate("""el => {
+      const box = el.getBoundingClientRect();
+      return box.left >= 0 && box.right <= innerWidth
+        && Math.abs(box.width * 1177 / 1337 - box.height) < 1
+        && box.width * 2 <= 1337 && box.height * 2 <= 1177
+        && (el.tagName === 'IMG' || (el.width === 1337 && el.height === 1177));
+    }"""), page.viewport_size
 
 
 def check_layout(page):
@@ -57,7 +56,6 @@ def check_layout(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.url
     assert page.evaluate("[...document.images].every(i => i.naturalWidth > 0)")
     assert page.locator("h1").count() == 1
-    check_portrait(page)
     seal = page.locator(".federal i").bounding_box()
     assert all(abs(seal[axis] - 32) < 0.01 for axis in ("width", "height")), seal
     if urlsplit(page.url).path == VOX:
@@ -80,11 +78,10 @@ def check_layout(page):
         }"""), page.viewport_size
     if urlsplit(page.url).path == HOME:
         assert page.evaluate("[...document.fonts].filter(f => f.status === 'loaded').length === 3")
+        check_hero(page)
         assert page.evaluate("""() => {
           const h = document.querySelector("h1");
-          const image = document.querySelector(".rig canvas");
-          return Math.abs(h.offsetHeight - 2 * parseFloat(getComputedStyle(h).lineHeight)) < 1
-            && Math.abs(image.clientWidth * 1120 / 1272 - image.clientHeight) < 1;
+          return Math.abs(h.offsetHeight - 2 * parseFloat(getComputedStyle(h).lineHeight)) < 1;
         }""")
 
 
@@ -182,7 +179,7 @@ with sync_playwright() as pw:
                         capture(page, test, width, theme)
         page.close()
 
-    page = browser.new_page(device_scale_factor=2)
+    page = browser.new_page(device_scale_factor=2, reduced_motion="reduce")
     monitor(page)
     page.goto(BASE)
     follow(page, f'#projects .control[href="{VOX}"]', VOX)
@@ -203,7 +200,9 @@ with sync_playwright() as pw:
     follow(page, ".back", VOX)
     follow(page, ".wordmark", "/")
     follow(page, f'#projects .control[href="{HOME}"]', HOME)
-    assert page.locator(".rig img").evaluate("i => i.currentSrc.endsWith('-2x.png')")
+    check_hero(page)
+    assert page.evaluate("""devicePixelRatio === 2 && matchMedia('(prefers-reduced-motion: reduce)').matches
+        && document.querySelector('.rig').getAnimations({subtree: true}).length === 0""")
     follow(page, ".actions .main", DOCS)
     page.go_back()
     assert page.url == BASE + HOME
@@ -250,13 +249,14 @@ with sync_playwright() as pw:
     for path in PAGES:
         assert page.goto(BASE + path).status in (200, 304), path
         assert page.locator("main").is_visible()
-        check_portrait(page)
         if path == DISPATCH:
             assert page.locator("button:visible").count() == 0
             assert page.locator("[data-result]:visible").count() == 2
             assert "Codex would decide" in page.locator("main").inner_text()
         if path in ["/", HOME, VOX]:
             assert page.locator(".rig img").is_visible()
+        if path == HOME:
+            check_hero(page, fallback=True)
         if path == CASE:
             assert page.locator(".stamp:visible").count() == 2
             assert not page.locator(".choice").is_visible()
