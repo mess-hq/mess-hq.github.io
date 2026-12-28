@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -97,6 +98,7 @@ test('invalid routes, collisions and incomplete content fail the build', () => {
   assert.throws(() => render([{ ...first, pages: [...first.pages, first.pages[0]] }]), /route/);
   assert.throws(() => render([{ ...sample, cli: undefined }]), /Missing cli/);
   assert.throws(() => render([{ ...sample, art: undefined }]), /artwork/);
+  assert.throws(() => render([{ ...first, motto: undefined }]), /motto/);
 });
 
 const vox = projects.find((p) => p.slug === 'xenovox');
@@ -154,4 +156,30 @@ test('the inline wordmark and optional copy remain escaped', () => {
   assert.doesNotMatch(home, /<tag>/);
   assert.match(home, /Example<em>&lt;tag>&amp;&quot;<\/em>/);
   assert.throws(() => render([{ ...product, italicSuffix: 'other' }]), /suffix/);
+});
+
+test('the verified idle portrait appears only beside the public Shallow Thought motto', (t) => {
+  const dir = emptyDir(t);
+  const routes = build(projects, dir);
+  const file = 'shallow-thought-idle.png';
+  const image = readFileSync(join(dir, 'assets', file));
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const digest = createHash('sha256').update(image).digest('hex');
+  assert.ok(readme.includes(digest), 'portrait must match its documented SHA-256');
+  assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [512, 512]);
+  for (const [route, html] of routes) {
+    assert.equal(html.split(file).length - 1, route === '/shallow-thought/' ? 1 : 0, route);
+  }
+  const home = routes.get('/shallow-thought/');
+  assert.match(home, /class="quip"><img class="portrait" src="\/assets\/shallow-thought-idle\.png" width="512" height="512" alt="">The second greatest/);
+  assert.match(home, /<img src="\/assets\/research-terminal\.png"/);
+  assert.match(home, /href="\/shallow-thought\/cases\/001\/"/);
+
+  const visible = emptyDir(t);
+  const hidden = emptyDir(t);
+  build([vox], visible);
+  build([vox, { ...first, visibility: 'draft' }, { ...first, visibility: undefined }], hidden);
+  checkMirror(visible, hidden);
+  assert.throws(() => readFileSync(join(hidden, 'assets', file)), { code: 'ENOENT' });
 });

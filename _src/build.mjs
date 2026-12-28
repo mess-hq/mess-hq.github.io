@@ -18,6 +18,7 @@ export function build(catalog, destination, assetDir = assets) {
   for (const p of site.projects) {
     if (p.script) files.add(p.script);
     files.add(p.art.file);
+    if (p.portrait) files.add(p.portrait);
     if (p.art.retina) files.add(p.art.retina);
     for (const page of p.pages) if (page.script) files.add(page.script);
   }

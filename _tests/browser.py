@@ -31,11 +31,33 @@ def monitor(page):
     page.on("request", lambda r: errors.append(r.url) if not r.url.startswith(BASE + "/") else None)
 
 
+def check_portrait(page):
+    portrait = page.locator("img.portrait")
+    if urlsplit(page.url).path != HOME:
+        assert portrait.count() == 0
+        return
+    assert portrait.count() == 1 and portrait.is_visible()
+    assert portrait.get_attribute("alt") == ""
+    assert portrait.evaluate("i => i.naturalWidth === 512 && i.naturalHeight === 512")
+    box = portrait.bounding_box()
+    assert 48 <= box["width"] <= 72 and abs(box["width"] - box["height"]) < 1
+    assert box["x"] >= 0 and box["x"] + box["width"] <= page.viewport_size["width"]
+    if page.viewport_size["width"] <= 390:
+        # Measure the visible motto and portrait together, excluding spare line width.
+        assert portrait.evaluate("""img => {
+          const range = document.createRange();
+          range.selectNodeContents(img.parentElement);
+          const {left, right} = range.getBoundingClientRect();
+          return Math.abs((left + right - document.documentElement.clientWidth) / 2) < 16;
+        }""")
+
+
 def check_layout(page):
     page.evaluate("document.fonts.ready")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.url
     assert page.evaluate("[...document.images].every(i => i.naturalWidth > 0)")
     assert page.locator("h1").count() == 1
+    check_portrait(page)
     seal = page.locator(".federal i").bounding_box()
     assert all(abs(seal[axis] - 32) < 0.01 for axis in ("width", "height")), seal
     if urlsplit(page.url).path == VOX:
@@ -228,6 +250,7 @@ with sync_playwright() as pw:
     for path in PAGES:
         assert page.goto(BASE + path).status in (200, 304), path
         assert page.locator("main").is_visible()
+        check_portrait(page)
         if path == DISPATCH:
             assert page.locator("button:visible").count() == 0
             assert page.locator("[data-result]:visible").count() == 2
