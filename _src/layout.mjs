@@ -95,7 +95,7 @@ function headquarters(projects) {
 <div class="intro">
 <div class="label reg">Ministry headquarters</div>
 <h1>Ministry of<br>Extremely<br><em>Serious Science</em></h1>
-<p class="quip">In Doubt We Trust.</p>
+<p class="quip">The Ministry takes its work very seriously.<br>It takes itself considerably less so.</p>
 <p class="about">${purpose(projects)}</p>
 <div class="actions"><a class="control main" href="${single ? projects[0].url : '#projects'}">${single ? 'Explore ' + text(projects[0].name) : 'Explore projects'} ${arrow}</a></div>
 </div>
