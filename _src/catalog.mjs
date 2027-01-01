@@ -68,7 +68,7 @@ export const projects = [
     visibility: 'public',
     availability: 'coming-soon',
     slug: 'second-look',
-    name: 'SecondLook',
+    name: 'Second Look',
     italicSuffix: 'Look',
     cli: 'why',
     category: 'Code review',

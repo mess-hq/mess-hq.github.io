@@ -963,7 +963,7 @@ a {
   }
 }
 
-/* SecondLook */
+/* Second Look */
 #mess-office[data-accent='review'] {
   --trim: var(--pine);
 }

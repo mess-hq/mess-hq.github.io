@@ -12,7 +12,7 @@ This repository builds one static site at the organization root. It owns headqua
 | `/xenovox/dispatches/001/` | Fictional conversations and a local queue simulation |
 | `/xenovox/docs/` | Operator’s manual for pairing, reading and queue permissions |
 | `/xenovox/support/` | Host, browser and agent compatibility |
-| `/second-look/` | SecondLook preview and featured code review |
+| `/second-look/` | Second Look preview and featured code review |
 | `/second-look/reviews/001/` | Two interactive stories from a fictional shuttle booking PR |
 | `/second-look/docs/` | Operator’s manual for local comparisons and optional AI assistance |
 
