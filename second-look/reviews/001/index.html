@@ -4,13 +4,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Review 001 · Can you book the last seat? · SecondLook · Ministry of Extremely Serious Science</title>
-<meta name="description" content="Compare three bookings before and after a one-character change to a seat check.">
+<title>Review 001 · Who gets a seat? · SecondLook · Ministry of Extremely Serious Science</title>
+<meta name="description" content="Explore two stories in one shuttle booking PR. Switch inputs, compare Before and This PR, and inspect the code and tests behind each result.">
 <link rel="canonical" href="https://mess-hq.github.io/second-look/reviews/001/">
 <link rel="icon" href="/assets/MESS-sunburst.svg">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/design.css">
-
+<script type="module" src="/assets/review.js"></script>
 </head>
 <body>
 <div id="mess-office" data-accent="review">
@@ -22,37 +22,188 @@
 <div class="ribbon"></div>
 <main class="report">
 <div class="strap"><a class="control back" href="/second-look/">← SecondLook</a><span class="label">Review &nbsp; 001 / Demo</span></div>
-<h1>Can you book the last seat?</h1>
-<p>There’s one seat left on the Ministry shuttle. The booking desk should accept any request it can fill. Check the change against three requests.</p>
-<div class="columns">
-<div>
-<h2>What changed?</h2>
-<div class="label">shuttle.go &nbsp; / &nbsp; CanBook</div>
-<pre><code>- return seats &gt; requested
-+ return seats &gt;= requested</code></pre>
-<p>Both versions pass the existing test. It asks for two seats when only one is free.</p>
-<p class="caption">This fictional review runs entirely in your browser. It uses no repository or AI service.</p>
+<h1>Who gets a seat?</h1>
+<p>The Ministry shuttle turns away the last passenger but accepts bookings for zero seats. Pick a story and try a different request.</p>
+<div class="label review-scope">Sample PR &nbsp; / &nbsp; 3 commits &nbsp; / &nbsp; 3 files</div>
+<div class="stories">
+<div class="story-picker" role="group" aria-label="Choose a story" hidden>
+<button data-pick="capacity"><span class="label">Story 01</span>Fill the last seat</button>
+<button data-pick="validation"><span class="label">Story 02</span>Reject invalid requests</button>
 </div>
-<section class="cardstock">
-<div class="label">Review notebook</div>
-<h2>What if I ask for…</h2>
-<details open>
-<summary>One seat</summary>
-<p><strong>Before</strong> · Rejected. <strong>This PR</strong> · Accepted.</p>
-<p>One equals one. The new comparison lets the shuttle fill its last seat. Add a test that expects this booking to succeed.</p>
-</details>
-<details>
-<summary>Two seats</summary>
-<p><strong>Before</strong> · Rejected. <strong>This PR</strong> · Rejected.</p>
-<p>One seat can’t fit two passengers. The existing test passes either way, so it can’t catch the original bug.</p>
-</details>
-<details>
-<summary>Zero seats</summary>
-<p><strong>Before</strong> · Accepted. <strong>This PR</strong> · Accepted.</p>
-<p>One is greater than zero in both versions. Check whether the caller rejects empty bookings before it calls <code>CanBook</code>.</p>
-</details>
+<section data-story="capacity">
+<h2 class="case-name">Story 1 · Fill the last seat</h2>
+<div class="choice" role="group" aria-label="Choose a request" hidden>
+<button data-case="0">Last seat</button>
+<button data-case="1">One too many</button>
+<button data-case="2">Room to spare</button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div data-example="0">
+<h3 class="case-name">Last seat</h3>
+<p class="request"><code>Book(1, 1)</code> 1 seat left · 1 requested</p>
+<div class="comparison">
+<section class="revision rejected">
+<h3 class="label">Before</h3>
+<strong><span aria-hidden="true">×</span> Rejected</strong>
+<code>1 > 1 · CanBook returns false</code>
+</section>
+<section class="revision accepted">
+<h3 class="label">This PR</h3>
+<strong><span aria-hidden="true">✓</span> Accepted</strong>
+<code>1 ≥ 1 · CanBook returns true</code>
 </section>
 </div>
+<p class="finding">The old check required a spare seat. The new check accepts an exact fit.</p>
+<details>
+<summary>Why? <span>Inspect the code and tests</span></summary>
+<div class="label">01 / shuttle.go · CanBook</div>
+<pre><code><del>- return free &gt; n</del>
+<ins>+ return free &gt;= n</ins></code></pre>
+<div class="label">03 / booking_test.go</div>
+<p>New test expects Book(1, 1) to return true.</p>
+</details>
+</div>
+<div data-example="1">
+<h3 class="case-name">One too many</h3>
+<p class="request"><code>Book(1, 2)</code> 1 seat left · 2 requested</p>
+<div class="comparison">
+<section class="revision rejected">
+<h3 class="label">Before</h3>
+<strong><span aria-hidden="true">×</span> Rejected</strong>
+<code>1 > 2 · CanBook returns false</code>
+</section>
+<section class="revision rejected">
+<h3 class="label">This PR</h3>
+<strong><span aria-hidden="true">×</span> Rejected</strong>
+<code>1 ≥ 2 · CanBook returns false</code>
+</section>
+</div>
+<p class="finding">The old test covered only this case. It passes on both revisions, so it missed the last-seat bug.</p>
+<details>
+<summary>Why? <span>Inspect the code and tests</span></summary>
+<div class="label">01 / shuttle.go · CanBook</div>
+<pre><code><del>- return free &gt; n</del>
+<ins>+ return free &gt;= n</ins></code></pre>
+<div class="label">03 / booking_test.go</div>
+<p>Existing test expects Book(1, 2) to return false.</p>
+</details>
+</div>
+<div data-example="2">
+<h3 class="case-name">Room to spare</h3>
+<p class="request"><code>Book(2, 1)</code> 2 seats left · 1 requested</p>
+<div class="comparison">
+<section class="revision accepted">
+<h3 class="label">Before</h3>
+<strong><span aria-hidden="true">✓</span> Accepted</strong>
+<code>2 > 1 · CanBook returns true</code>
+</section>
+<section class="revision accepted">
+<h3 class="label">This PR</h3>
+<strong><span aria-hidden="true">✓</span> Accepted</strong>
+<code>2 ≥ 1 · CanBook returns true</code>
+</section>
+</div>
+<p class="finding">Both checks allow a booking when there’s a spare seat. Only an exact fit distinguishes them.</p>
+<details>
+<summary>Why? <span>Inspect the code and tests</span></summary>
+<div class="label">01 / shuttle.go · CanBook</div>
+<pre><code><del>- return free &gt; n</del>
+<ins>+ return free &gt;= n</ins></code></pre>
+<div class="label">03 / booking_test.go</div>
+<p>No matching test in this PR.</p>
+</details>
+</div>
+</div>
+</section>
+<section data-story="validation">
+<h2 class="case-name">Story 2 · Reject invalid requests</h2>
+<div class="choice" role="group" aria-label="Choose a request" hidden>
+<button data-case="0">Zero seats</button>
+<button data-case="1">Negative count</button>
+<button data-case="2">One seat</button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div data-example="0">
+<h3 class="case-name">Zero seats</h3>
+<p class="request"><code>Book(1, 0)</code> 1 seat left · 0 requested</p>
+<div class="comparison">
+<section class="revision accepted">
+<h3 class="label">Before</h3>
+<strong><span aria-hidden="true">✓</span> Accepted</strong>
+<code>1 > 0 · CanBook returns true</code>
+</section>
+<section class="revision rejected">
+<h3 class="label">This PR</h3>
+<strong><span aria-hidden="true">×</span> Rejected</strong>
+<code>0 ≤ 0 · Book stops here</code>
+</section>
+</div>
+<p class="finding">The capacity check alone would still accept zero. The new guard in Book stops the request first.</p>
+<details>
+<summary>Why? <span>Inspect the code and tests</span></summary>
+<div class="label">02 / booking.go · Book</div>
+<pre><code><ins>+ if n &lt;= 0 { return false }</ins>
+  return CanBook(free, n)</code></pre>
+<div class="label">03 / booking_test.go</div>
+<p>New test expects Book(1, 0) to return false.</p>
+</details>
+</div>
+<div data-example="1">
+<h3 class="case-name">Negative count</h3>
+<p class="request"><code>Book(1, -1)</code> 1 seat left · -1 requested</p>
+<div class="comparison">
+<section class="revision accepted">
+<h3 class="label">Before</h3>
+<strong><span aria-hidden="true">✓</span> Accepted</strong>
+<code>1 > -1 · CanBook returns true</code>
+</section>
+<section class="revision rejected">
+<h3 class="label">This PR</h3>
+<strong><span aria-hidden="true">×</span> Rejected</strong>
+<code>-1 ≤ 0 · Book stops here</code>
+</section>
+</div>
+<p class="finding">The guard also catches negative counts. The PR tests zero but leaves this case uncovered.</p>
+<details>
+<summary>Why? <span>Inspect the code and tests</span></summary>
+<div class="label">02 / booking.go · Book</div>
+<pre><code><ins>+ if n &lt;= 0 { return false }</ins>
+  return CanBook(free, n)</code></pre>
+<div class="label">03 / booking_test.go</div>
+<p>No matching test in this PR.</p>
+</details>
+</div>
+<div data-example="2">
+<h3 class="case-name">One seat</h3>
+<p class="request"><code>Book(1, 1)</code> 1 seat left · 1 requested</p>
+<div class="comparison">
+<section class="revision rejected">
+<h3 class="label">Before</h3>
+<strong><span aria-hidden="true">×</span> Rejected</strong>
+<code>1 > 1 · CanBook returns false</code>
+</section>
+<section class="revision accepted">
+<h3 class="label">This PR</h3>
+<strong><span aria-hidden="true">✓</span> Accepted</strong>
+<code>1 ≥ 1 · CanBook returns true</code>
+</section>
+</div>
+<p class="finding">Here the stories meet. A valid request passes the new guard, then the capacity fix lets it take the last seat.</p>
+<details>
+<summary>Why? <span>Inspect the code and tests</span></summary>
+<div class="label">02 / booking.go · Book</div>
+<pre><code><ins>+ if n &lt;= 0 { return false }</ins>
+  return CanBook(free, n)</code></pre><div class="label">01 / shuttle.go · CanBook</div>
+<pre><code><del>- return free &gt; n</del>
+<ins>+ return free &gt;= n</ins></code></pre>
+<div class="label">03 / booking_test.go</div>
+<p>New test expects Book(1, 1) to return true.</p>
+</details>
+</div>
+</div>
+</section>
+</div>
+<p class="caption">This fictional review runs in your browser without a repository or AI service.</p>
 <div class="actions"><a class="control" href="/second-look/docs/">How SecondLook works →</a></div>
 </main>
 <footer><span>MESS &nbsp; / &nbsp; Computing Division</span><span class="printer" aria-hidden="true"></span><span class="slogan">All findings subject to further investigation</span></footer>

@@ -74,9 +74,9 @@ export const projects = [
     category: 'Code review',
     accent: 'review',
     summary:
-      'See how a code change affects the same input before and after. Ask a follow-up and check the answer against the diff.',
+      'Understand what changes and why, from a single commit to a whole pull request. Follow each story back to the code and tests.',
     introduction:
-      'Compare two Git commits on your desktop. Follow a change from the code that calls it to the tests that cover it. Ask an AI assistant why the behavior changed, then check the lines it cites.',
+      'Review a single change or a whole pull request, one story at a time. Try the same input before and after the change, ask why the results differ, and check the explanation against the code and tests.',
     motto: 'In doubt we trust.',
     art: {
       file: 'second-look-hero.webp',

@@ -982,11 +982,161 @@ a {
   font-weight: 700;
   color: var(--pine);
 }
-#mess-office[data-accent='review'] details p {
-  margin-bottom: 12px;
-}
 @container (max-width: 680px) {
   #mess-office[data-accent='review'] .lead h1 {
     font-size: min(15cqw, 80px);
+  }
+}
+
+/* Review 001 */
+#mess-office .review-scope {
+  margin-top: 24px;
+  color: var(--pine);
+}
+#mess-office .stories {
+  margin-top: 8px;
+  border-block: 3px double var(--ink);
+}
+#mess-office .story-picker,
+#mess-office .comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#mess-office .story-picker button {
+  background: var(--manila);
+  padding: 14px 20px;
+  flex-wrap: wrap;
+  justify-content: start;
+  font: bold clamp(18px, 2cqw, 23px)/1.1 Georgia, serif;
+  letter-spacing: -0.03em;
+}
+#mess-office .story-picker [aria-pressed='true'] {
+  background: var(--pine);
+  color: var(--paper);
+}
+#mess-office .stories button:focus-visible {
+  outline-offset: -5px;
+  outline-color: currentColor;
+}
+#mess-office .stories .case-name {
+  margin-block: 20px 10px;
+  font-weight: bold;
+}
+#mess-office .story-picker:not([hidden]) ~ section .case-name {
+  display: none;
+}
+#mess-office .stories .choice {
+  gap: 8px;
+}
+#mess-office .stories .request {
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+  font-size: 16px;
+}
+#mess-office .request code {
+  background: var(--manila);
+  font: 600 15px/1.4 var(--type);
+  padding: 4px 8px;
+}
+#mess-office .comparison {
+  gap: 14px;
+}
+#mess-office .revision {
+  padding: clamp(14px, 2cqw, 24px);
+  border: 1px solid var(--faint);
+  border-top: 4px solid var(--result);
+  background: color-mix(in srgb, var(--result) 6%, var(--paper));
+}
+#mess-office .revision.accepted {
+  --result: var(--pine);
+}
+#mess-office .revision.rejected {
+  --result: light-dark(#973819, #ffac79);
+}
+#mess-office .revision strong {
+  display: block;
+  color: var(--result);
+  margin: 6px 0;
+  font: 750 clamp(24px, 3.4cqw, 42px)/1.1 var(--serif);
+  letter-spacing: -0.045em;
+}
+#mess-office .revision strong span {
+  font: bold 0.8em var(--sans);
+}
+#mess-office .revision code {
+  font: 500 clamp(12px, 1.45cqw, 15px)/1.4 var(--type);
+}
+#mess-office .stories .finding {
+  max-width: 80ch;
+  margin-block: 16px;
+}
+#mess-office .stories summary span {
+  font-weight: 400;
+  margin-left: 6px;
+}
+#mess-office .stories details .label {
+  margin-top: 12px;
+}
+#mess-office .stories details pre {
+  margin-block: 6px 14px;
+}
+#mess-office .stories details p {
+  margin-block: 6px 18px;
+}
+#mess-office .stories ins {
+  color: #a7e5c7;
+  text-decoration: none;
+}
+#mess-office .stories del {
+  color: #ffb497;
+  text-decoration: none;
+}
+@container (max-width: 740px) {
+  #mess-office .story-picker button {
+    flex-direction: column;
+    align-items: start;
+    gap: 5px;
+    padding: 12px;
+  }
+}
+@container (max-width: 560px) {
+  #mess-office .comparison {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #mess-office .revision {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 10px 12px;
+  }
+  #mess-office .revision strong {
+    margin: 0;
+    font-size: 22px;
+  }
+  #mess-office .revision code {
+    grid-column: 1 / -1;
+  }
+  #mess-office .stories .choice button {
+    flex: 1 1 0;
+    font-size: 13px;
+    text-align: center;
+    padding: 4px;
+  }
+  #mess-office .stories .request {
+    font-size: 14px;
+    gap: 6px;
+    margin-block: 10px;
+  }
+  #mess-office .request code {
+    font-size: 13px;
+  }
+  #mess-office .review-scope {
+    margin-top: 16px;
+    letter-spacing: 0.04em;
   }
 }

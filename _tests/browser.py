@@ -96,6 +96,48 @@ def follow(page, target, path):
     page.wait_for_load_state()
 
 
+def check_review(page):
+    requests = []
+
+    def record(request):
+        requests.append(request.url)
+
+    page.on("request", record)
+    current = page.locator("[data-example]:visible")
+    current.locator("summary").press("Enter")
+    for story, cases in [
+        ("capacity", [
+            ("Book(1, 1)", "Rejected", "Accepted", "New test expects"),
+            ("Book(1, 2)", "Rejected", "Rejected", "Existing test expects"),
+            ("Book(2, 1)", "Accepted", "Accepted", "No matching test"),
+        ]),
+        ("validation", [
+            ("Book(1, 0)", "Accepted", "Rejected", "New test expects"),
+            ("Book(1, -1)", "Accepted", "Rejected", "No matching test"),
+            ("Book(1, 1)", "Rejected", "Accepted", "New test expects"),
+        ]),
+    ]:
+        button = page.locator(f'[data-pick="{story}"]')
+        button.press("Enter")
+        assert button.get_attribute("aria-pressed") == "true"
+        if story == "validation":
+            current.locator("summary").press("Space")
+        for index, (call, before, after, test) in enumerate(cases):
+            choice = page.locator(f'[data-case="{index}"]:visible')
+            choice.press("Space")
+            assert choice.get_attribute("aria-pressed") == "true"
+            assert current.locator(".request code").inner_text() == call
+            results = current.locator(".revision strong").all_inner_texts()
+            assert [value.split()[-1] for value in results] == [before, after]
+            assert current.locator("details p").is_visible()
+            assert test in current.locator("details p").inner_text()
+    assert current.locator("pre").count() == 2  # The valid request crosses both changes.
+    page.locator('[data-pick="capacity"]').press("Space")
+    assert current.locator(".request code").inner_text() == "Book(2, 1)"
+    page.remove_listener("request", record)
+    assert not requests, requests
+
+
 def check_dispatch(page, width, theme):
     notes = page.locator('[data-line="notes"]')
     tests = page.locator('[data-line="tests"]')
@@ -188,6 +230,7 @@ with sync_playwright() as pw:
     page.goto(BASE)
     follow(page, f'#projects .control[href="{LOOK}"]', LOOK)
     follow(page, ".actions .main", REVIEW)
+    check_review(page)
     follow(page, ".actions a", GUIDE)
     follow(page, ".cardstock a", REVIEW)
     follow(page, ".back", LOOK)
@@ -264,6 +307,8 @@ with sync_playwright() as pw:
             assert page.locator("[data-result]:visible").count() == 2
             assert "Codex would decide" in page.locator("main").inner_text()
         if path == REVIEW:
+            assert page.locator("button:visible").count() == 0
+            assert page.locator("[data-example]:visible").count() == 6
             for item in page.locator("details").all():
                 answer = item.locator("p").first
                 initial = answer.is_visible()

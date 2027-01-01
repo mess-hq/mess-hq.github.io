@@ -140,8 +140,12 @@ test('SecondLook appears as Project 03 with a self-contained review and manual',
     assert.doesNotMatch(routes.get(path), /github\.com|download|<a [^>]*href="https?:/i);
   }
   const review = routes.get('/second-look/reviews/001/');
-  assert.equal(review.match(/<summary>/g).length, 3);
-  assert.doesNotMatch(review, /<script/);
+  assert.match(review, /src="\/assets\/review\.js"/);
+  assert.equal(review.match(/data-story=/g).length, 2);
+  assert.equal(review.match(/data-example=/g).length, 6);
+  assert.equal(review.match(/<summary>Why\?/g).length, 6);
+  assert.equal(review.match(/>Before<\/h3>/g).length, 6);
+  assert.equal(review.match(/>This PR<\/h3>/g).length, 6);
 });
 
 test('publication controls files while availability only controls the stamp', (t) => {

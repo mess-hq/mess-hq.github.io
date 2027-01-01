@@ -13,7 +13,7 @@ This repository builds one static site at the organization root. It owns headqua
 | `/xenovox/docs/` | Operator’s manual for pairing, reading and queue permissions |
 | `/xenovox/support/` | Host, browser and agent compatibility |
 | `/second-look/` | SecondLook preview and featured code review |
-| `/second-look/reviews/001/` | A fictional booking change with three expandable examples |
+| `/second-look/reviews/001/` | Two interactive stories from a fictional shuttle booking PR |
 | `/second-look/docs/` | Operator’s manual for local comparisons and optional AI assistance |
 
 ## Build and preview
@@ -84,7 +84,7 @@ Case 001 replays the [long-tab report](https://github.com/mess-hq/ShallowThought
 
 Dispatch 001 is a self-contained simulation. Switching lines preserves the queued question on Platform tests. Restart and reload return to Release notes. The walkthrough is readable without JavaScript. The simulation uses no storage or network services.
 
-Review 001 uses native disclosure controls to compare the same requests before and after a one-line change. The examples work without JavaScript and make no requests to a repository or AI provider. Fig. 03 uses a locally served, transparent WebP created for this site from the switchboard illustration.
+Review 001 follows two stories across a three-commit PR. The build renders all six cases, with Before and This PR outcomes for the same request and a Why? disclosure for code and test evidence. The page script switches between stories and preserves each selected case until reload. Without JavaScript the full walkthrough remains readable. No repository or AI provider is contacted. Fig. 03 uses a locally served, transparent WebP created for this site from the switchboard illustration.
 
 ## Visual checks
 
