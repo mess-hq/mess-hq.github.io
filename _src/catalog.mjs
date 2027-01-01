@@ -1,5 +1,6 @@
 import { pages, featuredCase } from './shallow-thought.mjs';
 import { pages as switchboardPages, featuredDispatch } from './xenovox.mjs';
+import { pages as reviewPages, featuredReview } from './second-look.mjs';
 
 const communications = 'Communications Division';
 const source = 'https://github.com/mess-hq/ShallowThought';
@@ -62,5 +63,29 @@ export const projects = [
     },
     pages: switchboardPages,
     feature: featuredDispatch,
+  },
+  {
+    visibility: 'public',
+    availability: 'coming-soon',
+    slug: 'second-look',
+    name: 'SecondLook',
+    italicSuffix: 'Look',
+    cli: 'why',
+    category: 'Code review',
+    accent: 'review',
+    summary:
+      'See how a code change affects the same input before and after. Ask a follow-up and check the answer against the diff.',
+    introduction:
+      'Compare two Git commits on your desktop. Follow a change from the code that calls it to the tests that cover it. Ask an AI assistant why the behavior changed, then check the lines it cites.',
+    motto: 'In doubt we trust.',
+    art: {
+      file: 'second-look-hero.webp',
+      width: 1337,
+      height: 1176,
+      caption: 'Code inspection station',
+      alt: 'A brass magnifier enlarges a changed line on one of two screens at a Ministry code inspection station.',
+    },
+    pages: reviewPages,
+    feature: featuredReview,
   },
 ];

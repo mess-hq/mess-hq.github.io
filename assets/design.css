@@ -80,7 +80,7 @@ a {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-#mess-office :is(button, a):focus-visible {
+#mess-office :is(button, a, summary):focus-visible {
   outline: 2px dashed currentColor;
   outline-offset: 4px;
 }
@@ -687,7 +687,7 @@ a {
   align-items: center;
   min-height: 44px;
 }
-#mess-office :is(button, a):focus-visible {
+#mess-office :is(button, a, summary):focus-visible {
   outline-color: var(--ink);
 }
 #mess-office header a:focus-visible {
@@ -960,5 +960,33 @@ a {
 @container (max-width: 370px) {
   #mess-office .reg .availability {
     margin-block: 6px;
+  }
+}
+
+/* SecondLook */
+#mess-office[data-accent='review'] {
+  --trim: var(--pine);
+}
+#mess-office[data-accent='review'] .lead h1 {
+  font-size: min(7.2cqw, 86px);
+}
+#mess-office[data-accent='review'] .reg {
+  flex-wrap: wrap;
+}
+#mess-office[data-accent='review'] details {
+  border-top: 1px solid var(--faint);
+}
+#mess-office[data-accent='review'] summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-weight: 700;
+  color: var(--pine);
+}
+#mess-office[data-accent='review'] details p {
+  margin-bottom: 12px;
+}
+@container (max-width: 680px) {
+  #mess-office[data-accent='review'] .lead h1 {
+    font-size: min(15cqw, 80px);
   }
 }

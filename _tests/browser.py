@@ -13,7 +13,11 @@ VOX = "/xenovox/"
 DISPATCH = VOX + "dispatches/001/"
 MANUAL = VOX + "docs/"
 SUPPORT = VOX + "support/"
+LOOK = "/second-look/"
+REVIEW = LOOK + "reviews/001/"
+GUIDE = LOOK + "docs/"
 PAGES = {"/": "hq", HOME: "product", DOCS: "manual", VOX: "xenovox",
+         LOOK: "second-look", REVIEW: "review", GUIDE: "review-guide",
          MANUAL: "operator", SUPPORT: "support", DISPATCH: "read", CASE: None}
 errors = []
 captures = environ.get("CAPTURE_DIR")
@@ -163,11 +167,11 @@ with sync_playwright() as pw:
                 if PAGES[path]:
                     capture(page, PAGES[path], width, theme)
                 # Tab through every control, including the nested title link.
-                for _ in range(page.locator("a:visible, button:visible").count()):
+                for _ in range(page.locator("a:visible, button:visible, summary:visible").count()):
                     page.keyboard.press("Tab")
                     assert page.evaluate("""() => {
                       const el = document.activeElement;
-                      return el.matches('a,button') && getComputedStyle(el).outlineStyle !== 'none'
+                      return el.matches('a,button,summary') && getComputedStyle(el).outlineStyle !== 'none'
                     }"""), (width, path)
                 if path == DISPATCH:
                     check_dispatch(page, width, theme)
@@ -182,6 +186,12 @@ with sync_playwright() as pw:
     page = browser.new_page(device_scale_factor=2, reduced_motion="reduce")
     monitor(page)
     page.goto(BASE)
+    follow(page, f'#projects .control[href="{LOOK}"]', LOOK)
+    follow(page, ".actions .main", REVIEW)
+    follow(page, ".actions a", GUIDE)
+    follow(page, ".cardstock a", REVIEW)
+    follow(page, ".back", LOOK)
+    follow(page, ".wordmark", "/")
     follow(page, f'#projects .control[href="{VOX}"]', VOX)
     assert page.locator(".rig img").evaluate("i => i.currentSrc.endsWith('agent-switchboard-2x.png')")
     for link in [".actions .main", ".file .control", "nav a:first-child"]:
@@ -253,7 +263,15 @@ with sync_playwright() as pw:
             assert page.locator("button:visible").count() == 0
             assert page.locator("[data-result]:visible").count() == 2
             assert "Codex would decide" in page.locator("main").inner_text()
-        if path in ["/", HOME, VOX]:
+        if path == REVIEW:
+            for item in page.locator("details").all():
+                answer = item.locator("p").first
+                initial = answer.is_visible()
+                item.locator("summary").press("Enter")
+                assert answer.is_visible() != initial
+                item.locator("summary").press("Space")
+                assert answer.is_visible() == initial
+        if path in ["/", HOME, VOX, LOOK]:
             assert page.locator(".rig img").is_visible()
         if path == HOME:
             check_hero(page, fallback=True)
