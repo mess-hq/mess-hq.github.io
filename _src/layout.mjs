@@ -1,7 +1,7 @@
 export const origin = 'https://mess-hq.github.io';
 const ministry = 'Ministry of Extremely Serious Science';
 const purpose = (projects) => projects.length > 1
-  ? 'We build tools for engineers who work with AI agents. Run experiments on your machine, inspect the results and pick up a conversation where you left off.'
+  ? 'We build tools for engineers who work with AI agents. Run experiments on your machine, pick up a conversation where you left off and review changes to your code.'
   : 'We build tools for engineers who work with AI agents. Run experiments on your machine, investigate failures and inspect the evidence behind each result.';
 const arrow = '<span class="arrow" aria-hidden="true">→</span>';
 const number = (n) => String(n).padStart(2, '0');

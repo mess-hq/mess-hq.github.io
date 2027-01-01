@@ -12,6 +12,9 @@ This repository builds one static site at the organization root. It owns headqua
 | `/xenovox/dispatches/001/` | Fictional conversations and a local queue simulation |
 | `/xenovox/docs/` | Operator’s manual for pairing, reading and queue permissions |
 | `/xenovox/support/` | Host, browser and agent compatibility |
+| `/second-look/` | SecondLook preview and featured code review |
+| `/second-look/reviews/001/` | A fictional booking change with three expandable examples |
+| `/second-look/docs/` | Operator’s manual for local comparisons and optional AI assistance |
 
 ## Build and preview
 
@@ -42,7 +45,7 @@ The existing GitHub Pages source is the root of `main`. It cannot run a custom N
 3. Append one entry to `projects` in [the catalog](_src/catalog.mjs). Keep the slug stable even if the source repository moves. The directory, file numbers, navigation, product pages, canonical URLs and sitemap use the same filtered catalog in declaration order.
 4. Run sync and the tests. Open the new route directly, follow its navigation, and check the directory at phone and desktop widths.
 
-For example, a third entry for a fictional notebook could look like this after adding its artwork.
+For example, an entry for a fictional notebook could look like this after adding its artwork.
 
 ```js
 {
@@ -80,6 +83,8 @@ The manual was checked against [276a872](https://github.com/mess-hq/ShallowThoug
 Case 001 replays the [long-tab report](https://github.com/mess-hq/ShallowThought/blob/main/examples/follow-up/reports/tab.txt). A euro sign leaves both predictions possible. Newline separates them. The original mismatch still rejects the candidate. The page sends no prompts and executes no visitor code. Selection updates the local status, `?test=euro` or `?test=newline`, and tab storage when available. Explicit URLs take precedence. Without JavaScript, both results are readable.
 
 Dispatch 001 is a self-contained simulation. Switching lines preserves the queued question on Platform tests. Restart and reload return to Release notes. The walkthrough is readable without JavaScript. The simulation uses no storage or network services.
+
+Review 001 uses native disclosure controls to compare the same requests before and after a one-line change. The examples work without JavaScript and make no requests to a repository or AI provider. Fig. 03 uses a locally served, transparent WebP created for this site from the switchboard illustration.
 
 ## Visual checks
 

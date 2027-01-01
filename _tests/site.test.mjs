@@ -125,6 +125,25 @@ test('Xenovox has four public destinations and two overview actions', (t) => {
   assert.match(home, /href="\/xenovox\/dispatches\/001\/">Connect a line/);
 });
 
+test('SecondLook appears as Project 03 with a self-contained review and manual', (t) => {
+  const dir = emptyDir(t);
+  const routes = build(projects, dir);
+  const index = routes.get('/');
+  const home = routes.get('/second-look/');
+  const stamp = '<span class="availability">Coming soon</span>';
+  assert.ok(index.includes('href="/second-look/">SecondLook <code>why</code> ' + stamp));
+  assert.ok(home.includes(stamp));
+  assert.match(home, /Fig\. 03 &nbsp; \/ &nbsp; Code inspection station/);
+  const sitemap = readFileSync(join(dir, 'sitemap.xml'), 'utf8');
+  for (const path of ['/second-look/', '/second-look/reviews/001/', '/second-look/docs/']) {
+    assert.ok(sitemap.includes(path + '</loc>'));
+    assert.doesNotMatch(routes.get(path), /github\.com|download|<a [^>]*href="https?:/i);
+  }
+  const review = routes.get('/second-look/reviews/001/');
+  assert.equal(review.match(/<summary>/g).length, 3);
+  assert.doesNotMatch(review, /<script/);
+});
+
 test('publication controls files while availability only controls the stamp', (t) => {
   const clean = emptyDir(t);
   const hidden = emptyDir(t);
