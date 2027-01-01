@@ -104,6 +104,7 @@ def check_review(page):
 
     page.on("request", record)
     current = page.locator("[data-example]:visible")
+    assert current.locator(".comparison").evaluate("el => getComputedStyle(el).display === 'grid'")
     current.locator("summary").press("Enter")
     for story, cases in [
         ("capacity", [

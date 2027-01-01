@@ -1,5 +1,6 @@
 import { checkMirror } from './check.mjs';
-import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { projects } from './catalog.mjs';
@@ -12,7 +13,10 @@ const preview = join(root, '_site');
 export function build(catalog, destination, assetDir = assets) {
   mkdirSync(destination, { recursive: true });
   if (readdirSync(destination).length) throw Error('Build into an empty directory: ' + destination);
-  const site = render(catalog);
+  // A returning visitor can receive new HTML while the previous CSS is still cached.
+  const css = readFileSync(join(assetDir, 'design.css'));
+  const version = createHash('sha256').update(css).digest('hex').slice(0, 12);
+  const site = render(catalog, version);
   const files = new Set(['design.css', 'campus.png', 'MESS-sunburst.svg', 'paper-grain.png']);
   for (const font of readdirSync(join(assets, 'fonts'))) files.add('fonts/' + font);
   for (const p of site.projects) {
