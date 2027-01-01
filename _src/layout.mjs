@@ -24,7 +24,7 @@ function navigation(projects, project, current) {
     .join('\n');
 }
 
-function document({ projects, project, page, body }) {
+function document({ projects, project, page, body, cssVersion }) {
   const script = page ? page.script : project?.script;
   const path = project ? project.url + (page?.path ?? '') : '/';
   const title = [page?.title, project?.name, ministry].filter(Boolean).join(' · ');
@@ -40,7 +40,7 @@ function document({ projects, project, page, body }) {
 <link rel="canonical" href="${origin}${path}">
 <link rel="icon" href="/assets/MESS-sunburst.svg">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="/assets/design.css">
+<link rel="stylesheet" href="/assets/design.css${cssVersion ? '?v=' + text(cssVersion) : ''}">
 ${script ? `<script type="module" src="/assets/${script}"></script>` : ''}
 </head>
 <body>
@@ -147,7 +147,7 @@ ${figure(p.art, p.index)}
 ${p.feature?.(p) ?? ''}`;
 }
 
-export function render(catalog) {
+export function render(catalog, cssVersion) {
   const projects = catalog
     .filter((p) => p.visibility === 'public')
     .map((p, i) => ({ pages: [], ...p, index: i + 1, url: '/' + p.slug + '/' }));
@@ -173,14 +173,14 @@ export function render(catalog) {
       routes.has(url)
     )
       throw Error('Invalid or duplicate project slug: ' + slug);
-    routes.set(url, document({ projects, project, body: overview(project) }));
+    routes.set(url, document({ projects, project, body: overview(project), cssVersion }));
     for (const page of project.pages) {
       const path = url + page.path;
       if (!/^([a-z0-9-]+\/)+$/.test(page.path) || routes.has(path))
         throw Error('Invalid or duplicate route: ' + path);
-      routes.set(path, document({ projects, project, page, body: page.render(project) }));
+      routes.set(path, document({ projects, project, page, body: page.render(project), cssVersion }));
     }
   }
-  routes.set('/', document({ projects, body: headquarters(projects) }));
+  routes.set('/', document({ projects, body: headquarters(projects), cssVersion }));
   return { routes, projects };
 }

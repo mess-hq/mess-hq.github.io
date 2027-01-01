@@ -35,6 +35,16 @@ test('checked-in Pages files match the current public build byte for byte', (t) 
   checkMirror(clean, fileURLToPath(new URL('../', import.meta.url)));
 });
 
+test('each page requests the version of the stylesheet shipped with it', (t) => {
+  const dir = emptyDir(t);
+  const routes = build(projects, dir);
+  const css = readFileSync(join(dir, 'assets', 'design.css'));
+  const version = createHash('sha256').update(css).digest('hex').slice(0, 12);
+  for (const [path, html] of routes) {
+    assert.ok(html.includes(`href="/assets/design.css?v=${version}"`), path);
+  }
+});
+
 test('direct routes, internal destinations and canonical URLs agree', () => {
   const { routes } = render(projects);
   const titles = new Set();
