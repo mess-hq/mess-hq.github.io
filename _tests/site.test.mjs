@@ -135,18 +135,22 @@ test('Xenovox has four public destinations and two overview actions', (t) => {
   assert.match(home, /href="\/xenovox\/dispatches\/001\/">Connect a line/);
 });
 
-test('SecondLook appears as Project 03 with a self-contained review and manual', (t) => {
+test('Second Look appears as Project 03 with a self-contained review and manual', (t) => {
   const dir = emptyDir(t);
   const routes = build(projects, dir);
   const index = routes.get('/');
   const home = routes.get('/second-look/');
   const stamp = '<span class="availability">Coming soon</span>';
-  assert.ok(index.includes('href="/second-look/">SecondLook <code>why</code> ' + stamp));
+  assert.ok(index.includes('href="/second-look/">Second Look <code>why</code> ' + stamp));
   assert.ok(home.includes(stamp));
+  assert.match(home, /Second <em>Look<\/em>/);
+  assert.match(index, /Explore Second Look/);
   assert.match(home, /Fig\. 03 &nbsp; \/ &nbsp; Code inspection station/);
   const sitemap = readFileSync(join(dir, 'sitemap.xml'), 'utf8');
   for (const path of ['/second-look/', '/second-look/reviews/001/', '/second-look/docs/']) {
     assert.ok(sitemap.includes(path + '</loc>'));
+    assert.match(routes.get(path), /<title>[^<]*Second Look · Ministry/);
+    assert.match(routes.get(path), /<nav aria-label="Second Look">/);
     assert.doesNotMatch(routes.get(path), /github\.com|download|<a [^>]*href="https?:/i);
   }
   const review = routes.get('/second-look/reviews/001/');

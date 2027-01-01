@@ -21,7 +21,7 @@ export const pages = [
     path: manualPath,
     label: 'Operator’s manual',
     title: 'Operator’s manual · How to review a change',
-    description: 'Review a change across a pull request, explore its stories and check the evidence in SecondLook.',
+    description: 'Review a change across a pull request, explore its stories and check the evidence in Second Look.',
     action: 'How it works',
     outline: true,
     render: manual,
@@ -39,7 +39,7 @@ export function featuredReview(p) {
 }
 
 function strap(p, label) {
-  return `<div class="strap"><a class="control back" href="${p.url}">← SecondLook</a><span class="label">${label}</span></div>`;
+  return `<div class="strap"><a class="control back" href="${p.url}">← Second Look</a><span class="label">${label}</span></div>`;
 }
 
 function review(p) {
@@ -49,7 +49,7 @@ function review(p) {
 <div class="label review-scope">Sample PR &nbsp; / &nbsp; 3 commits &nbsp; / &nbsp; 3 files</div>
 ${renderStories()}
 <p class="caption">This fictional review runs in your browser without a repository or AI service.</p>
-<div class="actions"><a class="control" href="${p.url + manualPath}">How SecondLook works →</a></div>`;
+<div class="actions"><a class="control" href="${p.url + manualPath}">How Second Look works →</a></div>`;
 }
 
 function manual(p) {
