@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Operator’s manual · How to review a change · SecondLook · Ministry of Extremely Serious Science</title>
-<meta name="description" content="Compare local commits, trace a change through Go code and check a cited answer in SecondLook.">
+<meta name="description" content="Review a change across a pull request, explore its stories and check the evidence in SecondLook.">
 <link rel="canonical" href="https://mess-hq.github.io/second-look/docs/">
 <link rel="icon" href="/assets/MESS-sunburst.svg">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
@@ -25,10 +25,10 @@
 <h1>How to review a change</h1>
 <div class="columns">
 <div>
-<h2>01 &nbsp; Pick two commits</h2>
-<p>Open a local Git repository in SecondLook on macOS or Linux. Choose a base and a head, then check the commit IDs. Uncommitted edits stay out of the comparison.</p>
-<h2>02 &nbsp; Follow the change</h2>
-<p>For Go code, follow a story in <strong>Understand</strong>. Compare the same input under <strong>Before</strong> and <strong>This PR</strong>. In <strong>Explore</strong>, trace the callers and tests. Open <strong>Review</strong> to inspect the diff.</p>
+<h2>01 &nbsp; Choose what to review</h2>
+<p>Review one commit or all the changes in a pull request together. In a local checkout on macOS or Linux, choose the revisions that bracket the change. For a PR, use the point where the branch diverged and the branch tip.</p>
+<h2>02 &nbsp; Follow a story</h2>
+<p>A single fix can span several commits and files. For Go changes, open a story in <strong>Understand</strong>. Switch inputs and compare <strong>Before</strong> with <strong>This PR</strong>. Open <strong>Why?</strong> to see the relevant lines, trace callers in <strong>Explore</strong> and inspect the diff in <strong>Review</strong>.</p>
 </div>
 <div class="cardstock">
 <div class="label">Review notebook</div>
