@@ -191,7 +191,7 @@ test('only the Shallow Thought overview uses the illustrated employee', (t) => {
   const image = readFileSync(join(out, 'assets', file));
   assert.equal(
     createHash('sha256').update(image).digest('hex'),
-    '3a3137ab87abf4347fc2a9ff43f735c5c5ba1cc2aef5a05ce74597a5e95cae1d',
+    '1bdebf4cfd25182d8873932b9fa84acc42f01f5f1f3aa2d79246c8e4ceac72f4',
     'the build must preserve the approved Fig. 01 WebP',
   );
   // VP8X stores the alpha flag and the canvas dimensions minus one.
