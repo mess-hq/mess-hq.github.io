@@ -101,10 +101,10 @@ For new comparisons use the [BRAND.1a idle portrait](https://github.com/mess-hq/
 | Original website skyline at `df621b1` | `376abbd16a2b94c3e7f38a71491f38fbb460fb40cd9210ea1d686a49cff43528` |
 | Original idle pose at `d4a5f5a` | `49e67e0128200e0fa09eb78ecc60007f876d47cfbaa4d85d7eb7cd80f6dcec8a` |
 | BRAND.1a idle reference at `69213d7` | `6c426c38327fb9f278e5d59f36a53d1e83ceab7a351e137f6dda8919a502ede8` |
-| Illustrated PNG from the design kit | `b0ada092024394e489855f3bc001433bda4e3da62b4828e8754f506e21ec82b5` |
-| Served WebP | `3a3137ab87abf4347fc2a9ff43f735c5c5ba1cc2aef5a05ce74597a5e95cae1d` |
+| Illustrated PNG with rear-mounted arms | `095fd2ff3208d296ccfa1d940874d81041f3c2a1a25a5829630f20a0546ff4ca` |
+| Served WebP | `1bdebf4cfd25182d8873932b9fa84acc42f01f5f1f3aa2d79246c8e4ceac72f4` |
 
-The build copies the 626,732-byte transparent WebP unchanged. At 1337 × 1177 pixels it covers the widest rendering (about 591 CSS pixels) at 2× density. The canvas and the static fallback use the same file. Keep the source PNG, pose reference and comparison tools outside the site.
+The build copies the 454,202-byte transparent WebP unchanged. At 1337 × 1177 pixels it covers the widest rendering (about 591 CSS pixels) at 2× density. The canvas and the static fallback use the same file. Keep the source PNG, pose reference and comparison tools outside the site.
 
 ### Browser checks
 

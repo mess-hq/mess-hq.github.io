@@ -12,7 +12,7 @@ Chromium on Linux, device scale 1, after the local fonts loaded. Open a capture 
 
 ## Shallow Thought · Fig. 01
 
-The Shallow Thought captures above show the [BRAND.2 illustration](../README.md#shallow-thought-illustration). Compare them with the [original captures at `df621b1`](https://github.com/mess-hq/mess-hq.github.io/tree/df621b12066ff1f92f6fce963474b1226aff2315/_tests/captures) at the same width and theme. Check the intact arch, keyboard and loose cable, the glove supporting the tilted head, the four drive stripes and the separate Ministry seal. With scripting disabled the WebP itself should carry the same accessible name as the canvas.
+The Shallow Thought captures above show the [BRAND.3 illustration with rear-mounted arms](../README.md#shallow-thought-illustration). Compare them with the [BRAND.2 captures at `2e3e1e3`](https://github.com/mess-hq/mess-hq.github.io/tree/2e3e1e355f9024312046d2a36d550b6f523410a6/_tests/captures) and the [original captures at `df621b1`](https://github.com/mess-hq/mess-hq.github.io/tree/df621b12066ff1f92f6fce963474b1226aff2315/_tests/captures) at the same width and theme. Both upper arms should disappear behind the drive, with brass pivots visible only at the elbows. Check the intact arch, keyboard and loose cable, the glove supporting the tilted head, the four drive stripes and the separate Ministry seal. With scripting disabled the WebP itself should carry the same accessible name as the canvas.
 
 To repeat the comparison, set `CAPTURE_DIR` to a separate directory for each build and follow the [browser checks](../README.md#browser-checks). The four `product-*.webp` review copies use Chromium 156 screenshots encoded with libwebp 1.6.0 at quality 93 and method 4.
 
